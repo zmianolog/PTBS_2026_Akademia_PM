@@ -30,7 +30,7 @@ const PROGRAM = {
    "tn": [],
    "tu": [],
    "przed": "Przekaż kartę projektu i mapę interesariuszy.",
-   "po": "Karta projektu zaakceptowana przez sponsora, macierz odpowiedzialności, zasady pracy zespołu oraz podział prac (WBS) w planie projektu."
+   "po": "Karta projektu przekazana sponsorowi do akceptacji."
   },
   {
    "kod": "D03",
@@ -45,7 +45,7 @@ const PROGRAM = {
     "T12"
    ],
    "przed": "Przekaż kartę projektu z uwagami sponsora.",
-   "po": "Plan diagnozy i ramowy plan projektu z kamieniami KM1–KM4 przedstawione sponsorowi do zatwierdzenia."
+   "po": "Plan realizacji projektu w Planerze: podział prac, macierz odpowiedzialności i ramowy harmonogram z kamieniami KM1–KM4."
   },
   {
    "kod": "D04",
@@ -60,8 +60,8 @@ const PROGRAM = {
     "T02",
     "T04"
    ],
-   "przed": "Przekaż zatwierdzony plan diagnozy, ramowy plan projektu i uwagi sponsora.",
-   "po": "Stały termin spotkań zespołu, notatki z ustaleniami, rozpoczęte zbieranie danych o stanie obecnym oraz zasoby, budżet i rejestr ryzyk przedstawione sponsorowi."
+   "przed": "Przekaż plan realizacji projektu i plan diagnozy.",
+   "po": "Plan diagnozy zatwierdzony, stały termin spotkań zespołu, notatki z ustaleniami, rozpoczęte zbieranie danych o stanie obecnym oraz zasoby, budżet i rejestr ryzyk przedstawione sponsorowi."
   },
   {
    "kod": "D05",
