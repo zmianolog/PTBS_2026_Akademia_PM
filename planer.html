@@ -550,7 +550,10 @@ TL.addEventListener("dblclick",e=>{
 
 /* ===== menu ===== */
 const menu=document.getElementById("menu");let menuI=-1;
-TL.addEventListener("contextmenu",e=>{const tr=e.target.closest("tbody tr");if(!tr||tr.classList.contains("nowy"))return;e.preventDefault();menuI=+tr.dataset.i;wyb=menuI;ramka();menu.style.display="block";menu.style.left=Math.min(e.clientX,innerWidth-290)+"px";menu.style.top=Math.min(e.clientY,innerHeight-300)+"px";});
+TL.addEventListener("contextmenu",e=>{const tr=e.target.closest("tbody tr");if(!tr||tr.classList.contains("nowy"))return;e.preventDefault();menuI=+tr.dataset.i;wyb=menuI;ramka();pokazMenu(e);});
+TG.addEventListener("contextmenu",e=>{const tr=e.target.closest("tbody tr");if(!tr||e.target.closest("path.hit"))return;const i=[...TG.querySelectorAll("tbody tr")].indexOf(tr),tl=TL.querySelectorAll("tbody tr")[i];if(!tl||tl.classList.contains("nowy"))return;e.preventDefault();menuI=+tl.dataset.i;wyb=menuI;ramka();pokazMenu(e);});
+/* menu otwiera się przy kursorze; gdy nie mieści się w oknie, dostaje przewijak */
+function pokazMenu(e){const top=Math.max(8,Math.min(e.clientY,innerHeight-180));menu.style.top=top+"px";menu.style.maxHeight=(innerHeight-top-8)+"px";menu.style.overflowY="auto";menu.style.display="block";menu.scrollTop=0;menu.style.left=Math.max(8,Math.min(e.clientX,innerWidth-menu.offsetWidth-8))+"px";}
 menu.addEventListener("click",e=>{const d=e.target.closest("div[data-a]");if(d)akcja(d.dataset.a,menuI);menu.style.display="none";});
 document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.style.display="none";});
 
