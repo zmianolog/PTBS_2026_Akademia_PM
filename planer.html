@@ -112,8 +112,8 @@ body.rozmiar,body.rozmiar *,body.dziel,body.dziel *{user-select:none}
 body.ro .obszar textarea,body.ro .obszar input{pointer-events:none}
 body.ro #bWczyt,body.ro .lacz{display:none!important}
 .info{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F5F5F7;z-index:50;font:600 16px var(--font);color:var(--g);text-align:center;padding:20px}
-.podglad{background:#FFF7DD;border:2px solid var(--m);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.15)}
-.podglad select{font:600 13px var(--font);padding:5px 8px;border:2px solid var(--ramka);border-radius:8px}
+.osPg{display:block;font-size:11px;color:var(--tekst2);margin-top:3px}
+.osPg select{font:600 11px var(--font);padding:1px 4px;border:1px solid var(--ramka);border-radius:5px;margin-left:4px}
 /* T2: zaznaczenie komórek RACI */
 td.raci.zr{box-shadow:inset 0 0 0 2px var(--m);background:#FFF8E1}
 /* T4: poprzednik wstawiony przez program */
@@ -431,7 +431,7 @@ L.addEventListener("scroll",()=>{if(Math.abs(P.scrollTop-L.scrollTop)>1)P.scroll
 P.addEventListener("scroll",()=>{if(Math.abs(L.scrollTop-P.scrollTop)>1)L.scrollTop=P.scrollTop;});
 /* dzielnik */
 const DZ=document.getElementById("dziel");
-function ustawPodzial(){const pelna=TL.getBoundingClientRect().width+2;L.style.width=(LW?Math.min(LW,pelna):Math.min(pelna,Math.max(320,innerWidth-340)))+"px";}
+function ustawPodzial(){const pelna=TL.getBoundingClientRect().width+2;L.style.width=(LW?Math.min(LW,pelna):Math.min(pelna,Math.max(320,innerWidth-220)))+"px";}
 DZ.addEventListener("mousedown",e=>{e.preventDefault();const x0=e.clientX,w0=L.getBoundingClientRect().width;document.body.classList.add("dziel");
   const mv=ev=>{LW=Math.max(200,Math.min(innerWidth-160,w0+ev.clientX-x0));L.style.width=LW+"px";strzalki();};
   const up=()=>{document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);document.body.classList.remove("dziel");zapiszSzer();ramka();};
@@ -737,8 +737,11 @@ async function zapiszTeraz(js){
 function wczytajStan(st){W=st.W.map(w=>Object.assign({popBad:null,raci:{R:"",A:"",C:"",I:""},pop:[]},w));OSOBY=st.OSOBY||OSOBY;nid=st.nid||Math.max(0,...W.map(w=>w.id))+1;ostatni=JSON.stringify(stanPlanu(true));rysuj();}
 (async function(){
   if(!APM.wymagajLogowania())return;
-  const PG=document.createElement("div");PG.id="podglad";PG.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:60";document.body.appendChild(PG);
-  if(PODGLAD)panelPodgladu(PG,o=>"t="+(new URLSearchParams(location.search).get("t")||"T04")+(o.zespol?"":"&z="+(new URLSearchParams(location.search).get("z")||"P1"))+"&podglad=1");
+  if(PODGLAD){const JA0=ja(),q0=new URLSearchParams(location.search),sel=document.createElement("label");sel.className="osPg";
+    sel.innerHTML="Podgląd jako: <select>"+OSOBY_PODGLADU.map((o,i)=>"<option value='"+i+"'"+(o.imie===JA0.imie?" selected":"")+">"+o.imie+(o.zespol?" · "+o.zespol:o.rola==="zarzad"?" · sponsor":" · prowadzący")+"</option>").join("")+"</select>";
+    document.querySelector(".tyt").appendChild(sel);
+    sel.querySelector("select").addEventListener("change",e=>{const i=e.target.value,o=OSOBY_PODGLADU[+i];sessionStorage.setItem("apm_podglad_osoba",i);localStorage.setItem("apm_podglad_osoba",i);sessionStorage.setItem("apm_podglad_rola",o.rola);
+      location.search="t="+(q0.get("t")||"T04")+(o.zespol?"":"&z="+(q0.get("z")||"P1"))+"&podglad=1";});}
   const INF=document.createElement("div");INF.className="info";INF.textContent="Wczytywanie planu…";document.body.appendChild(INF);
   try{ if(!PODGLAD||DEMO_DANE) await APM.init(); }catch(e){}
   const q=new URLSearchParams(location.search),JA=ja();
