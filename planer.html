@@ -717,7 +717,7 @@ function osobyZespolu(z){const e=PROGRAM.zespoly[z],o=[];e.czlonkowie.forEach(c=
   if(e.sponsor&&!o.some(x=>x.n.startsWith(e.sponsor)))o.push({k:inicjaly(e.sponsor),n:e.sponsor+" (sponsor)"});
   const u={};return o.filter(x=>u[x.k]?false:(u[x.k]=1));}
 function kartaNaPlan(et){const M={"Uruchomienie":"e1","Diagnoza":"e2","Koncepcja rozwiązania":"e3","Przygotowanie wdrożenia":"e4","Wdrożenie":"e5"},K={};
-  for(const [n,id] of Object.entries(M))K[n]=((et||{})[id]||[]).map(x=>String(x.t||"").trim()).filter(Boolean);return K;}
+  for(const [n,id] of Object.entries(M))K[n]=((et||{})[id]||[]).flatMap(x=>String(x.t||"").split(/\r?\n/)).map(t=>t.replace(/^\s*(?:[-–—•*]|\d+[.)])\s*/,"").replace(/[;,.\s]+$/,"").trim()).filter(Boolean).map(t=>t[0].toUpperCase()+t.slice(1));return K;}
 function planujZapis(){if(!gotowy||TYLKO)return;const js=JSON.stringify(stanPlanu(true));if(js===ostatni)return;stanZapisu("Zapisywanie…","trwa");clearTimeout(tz);tz=setTimeout(()=>zapiszTeraz(js),1500);}
 async function zapiszTeraz(js){
   try{const r=await DANE.zapiszPole(DOC_ID,"plan",js,bazaW,ja().imie);
