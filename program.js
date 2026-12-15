@@ -45,7 +45,7 @@ const PROGRAM = {
     "T12"
    ],
    "przed": "Przekaż kartę projektu z uwagami sponsora.",
-   "po": "Plan diagnozy, ramowy plan projektu z kamieniami KM1–KM4 i rejestr ryzyk przedstawione sponsorowi do zatwierdzenia."
+   "po": "Plan diagnozy i ramowy plan projektu z kamieniami KM1–KM4 przedstawione sponsorowi do zatwierdzenia."
   },
   {
    "kod": "D04",
@@ -61,7 +61,7 @@ const PROGRAM = {
     "T04"
    ],
    "przed": "Przekaż zatwierdzony plan diagnozy, ramowy plan projektu i uwagi sponsora.",
-   "po": "Stały termin spotkań zespołu, notatki z ustaleniami i rozpoczęte zbieranie danych o stanie obecnym."
+   "po": "Stały termin spotkań zespołu, notatki z ustaleniami, rozpoczęte zbieranie danych o stanie obecnym oraz zasoby, budżet i rejestr ryzyk przedstawione sponsorowi."
   },
   {
    "kod": "D05",
