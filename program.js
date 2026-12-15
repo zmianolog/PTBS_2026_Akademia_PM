@@ -27,10 +27,7 @@ const PROGRAM = {
    "kod": "D02",
    "nazwa": "Organizacja projektu",
    "etap": 1,
-   "tn": [
-    "T03",
-    "T04"
-   ],
+   "tn": [],
    "tu": [],
    "przed": "Przekaż kartę projektu i mapę interesariuszy.",
    "po": "Karta projektu zaakceptowana przez sponsora, macierz odpowiedzialności, zasady pracy zespołu oraz podział prac (WBS) w planie projektu."
@@ -40,14 +37,14 @@ const PROGRAM = {
    "nazwa": "Planowanie",
    "etap": 2,
    "tn": [
-    "T05"
-   ],
-   "tu": [
-    "T12",
-    "T01",
+    "T03",
     "T04"
    ],
-   "przed": "Przekaż macierz odpowiedzialności i WBS.",
+   "tu": [
+    "T01",
+    "T12"
+   ],
+   "przed": "Przekaż kartę projektu z uwagami sponsora.",
    "po": "Plan diagnozy, ramowy plan projektu z kamieniami KM1–KM4 i rejestr ryzyk przedstawione sponsorowi do zatwierdzenia."
   },
   {
@@ -55,6 +52,7 @@ const PROGRAM = {
    "nazwa": "Start realizacji",
    "etap": 2,
    "tn": [
+    "T05",
     "T06"
    ],
    "tu": [
@@ -216,7 +214,7 @@ const PROGRAM = {
   "T05": {
    "n": "Rejestr ryzyk i rejestr problemów",
    "o": "Ryzyka z oceną prawdopodobieństwa i wpływu, reakcje, właściciele; problemy, które już wystąpiły.",
-   "od": "D03",
+   "od": "D04",
    "ik": "ryzyko"
   },
   "T06": {
