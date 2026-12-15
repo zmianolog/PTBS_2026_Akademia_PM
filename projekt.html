@@ -47,13 +47,13 @@ if (APM.wymagajLogowania()) (async () => {
     document.title = 'Narzędziownik — Akademia Zarządzania Projektami PTBS';
     const sp = PROGRAM.sesje.filter(s => Object.values(PROGRAM.toolkit).some(n => n.od === s.kod));
     $('#tresc').innerHTML = `<h1>Narzędziownik</h1>` + sp.map(s => `<div class="nk-grupa" id="${s.kod}">${s.kod}<small>${esc(s.nazwa)}</small></div>
-      <div class="nk-siatka">${Object.keys(PROGRAM.toolkit).filter(t => PROGRAM.toolkit[t].od === s.kod).sort().map(t => kafelNarzedzia(t, `dokument.html?t=${t}${pg}`)).join('')}</div>`).join('');
+      <div class="nk-siatka">${Object.keys(PROGRAM.toolkit).filter(t => PROGRAM.toolkit[t].od === s.kod).sort().map(t => kafelNarzedzia(t, t === 'T03' || t === 'T04' ? `planer.html?t=${t}${pg}` : `dokument.html?t=${t}${pg}`)).join('')}</div>`).join('');
     if (location.hash) { const g = document.getElementById(location.hash.slice(1)); if (g) setTimeout(() => g.scrollIntoView({ block: 'start' }), 50); }
     return;
   }
   /* Projekty: tabela dokumentów zespołów; sponsor otwiera pełny dokument w PDF i akceptuje */
   document.title = 'Projekty — Akademia Zarządzania Projektami PTBS';
-  const Z = Object.keys(PROGRAM.zespoly), N = Object.keys(PROGRAM.toolkit).filter(narzedzieAktywne).sort((a, b) => PROGRAM.toolkit[a].od.localeCompare(PROGRAM.toolkit[b].od) || a.localeCompare(b));
+  const Z = Object.keys(PROGRAM.zespoly), N = Object.keys(PROGRAM.toolkit).filter(t => narzedzieAktywne(t) && t !== 'T03').sort((a, b) => PROGRAM.toolkit[a].od.localeCompare(PROGRAM.toolkit[b].od) || a.localeCompare(b));
   const ZARZ = JA.rola === 'zarzad', DOK = {};
   await Promise.all(Z.flatMap(z => N.map(async t => { try { DOK[z + '_' + t] = await DANE.czytaj(z + '_' + t); } catch (e) { DOK[z + '_' + t] = null; } })));
   const KL = { akc: 'akc', zm: 'zm', do: 'do', '': 'rob' };
@@ -61,6 +61,11 @@ if (APM.wymagajLogowania()) (async () => {
   const dok = (z, t) => DOK[z + '_' + t] || { pola: {}, kroki: {}, wersja: 0 };
   const poKM1 = () => { const c = czasTerminu((typeof TERMINY_WSZYSTKIE !== 'undefined' ? TERMINY_WSZYSTKIE : {}).D06); return !!(c && c <= new Date()); };
   function kom(z, t) {
+    if (t === 'T04') { /* Plan realizacji projektu (T03 i T04) prowadzony w Planerze */
+      const D = dok(z, t), p = D.pola && D.pola.plan; let n = 0; try { n = p && p.v ? JSON.parse(p.v).W.filter(w => w.typ === 'zad' || w.typ === 'dz' || !w.typ).length : 0; } catch (e) {}
+      const st = p && p.v ? `Plan w opracowaniu · zapis ${p.w || 1}` : 'Zespół nie rozpoczął planu';
+      return `<td><span class="st ${p && p.v ? 'rob' : ''}">${st}</span>${p && p.kiedy ? `<div class="kto">${esc(p.kto || '')}, ${dt(p.kiedy)}</div>` : ''}<div class="pr jeden"><a class="zml-btn" href="planer.html?t=T04&z=${z}${pg}" target="_blank" rel="noopener">Otwórz plan (podgląd)</a></div></td>`;
+    }
     const D = dok(z, t), ID = z + '_' + t, [k, st] = stanDokumentu(D);
     const czeka = D.doAkc && (!D.akc || D.doAkc.kiedy > D.akc.kiedy);
     const km1 = t === 'T01' && D.akc && !czeka && !D.potw && poKM1();
@@ -74,7 +79,7 @@ if (APM.wymagajLogowania()) (async () => {
   }
   function rysuj() {
     $('#tresc').innerHTML = `<h1>Projekty</h1>` + (N.length ? `<div class="przewin"><table class="tp"><tr><th>Dokument</th>${Z.map(z => `<th>${z}<small>${esc(PROGRAM.zespoly[z].projekt)}</small></th>`).join('')}</tr>
-      ${N.map(t => `<tr><td class="narz">${t} ${esc(PROGRAM.toolkit[t].n)}</td>${Z.map(z => kom(z, t)).join('')}</tr>`).join('')}</table></div>` : '<p>Żadne narzędzie nie jest jeszcze aktywne.</p>');
+      ${N.map(t => `<tr><td class="narz">${t === 'T04' ? 'T03 i T04 Plan realizacji projektu' : t + ' ' + esc(PROGRAM.toolkit[t].n)}</td>${Z.map(z => kom(z, t)).join('')}</tr>`).join('')}</table></div>` : '<p>Żadne narzędzie nie jest jeszcze aktywne.</p>');
     document.querySelectorAll('[data-akc]').forEach(b => b.addEventListener('click', async () => { const ID = b.dataset.akc;
       DOK[ID] = await DANE.zmien(ID, d => { d.akc = { decyzja: 'akceptuję', uwagi: '', kto: JA.imie, kiedy: new Date().toISOString(), wersja: d.wersja }; }); rysuj(); }));
     document.querySelectorAll('[data-json]').forEach(b => b.addEventListener('click', async () => { const ID = b.dataset.json; let hist = [];

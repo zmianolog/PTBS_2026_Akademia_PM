@@ -134,7 +134,7 @@ function czasTerminu(t) { const m = /^(\d{2})\.(\d{2})\.(\d{2})\s+(\d{1,2}):(\d{
 /* narzędzie jest aktywne od razu, gdy ma gotowy wzór na stronie; spotkanie z arkusza programu wskazuje tylko grupę w Narzędziowniku */
 function narzedzieAktywne(t) {
   const od = PROGRAM.toolkit[t].od, d = czasTerminu(TERMINY_WSZYSTKIE[od]);
-  return !!DOKUMENTY[t];
+  return !!DOKUMENTY[t] || t === 'T03' || t === 'T04'; /* T03 i T04: wspólny Planer (planer.html) */
 }
 function kafelNarzedzia(t, url) {
   const n = PROGRAM.toolkit[t], akt = narzedzieAktywne(t), ik = IKONY[n.ik] || IKONY.dokument;

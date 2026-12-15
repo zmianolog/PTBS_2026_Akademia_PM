@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D02 Zadania — Plan realizacji projektu — Akademia Zarządzania Projektami PTBS</title>
+<script>(function(){ if(location.protocol.indexOf("http")===0){ var k=null; try{k=localStorage.getItem("apm_kod");}catch(e){} if(!k) location.replace("index.html"); } })();</script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1F4460;--g2:#163248;--m:#E8B62C;--jasny:#F0F6FB;--ramka:#DDE2E7;--tekst:#1A2733;--tekst2:#5A6873;--zielen:#2F7D4F;--czerwien:#C8202E;--font:"Zmianologica Sans",Montserrat,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--tekst);background:#F5F5F7;font-size:15px;line-height:1.45}
+.str{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+h1{color:var(--g);font-size:24px;margin:6px 0 4px}
+.pod{color:var(--tekst2);margin:0 0 18px}
+.znak{display:inline-block;background:var(--m);color:var(--g2);font-weight:700;font-size:12px;border-radius:6px;padding:3px 8px}
+.kaf{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--ramka);border-radius:10px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.kaf:hover{border-color:var(--g)}
+.kaf .nr{flex:0 0 52px;height:52px;border-radius:8px;background:var(--g);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.kaf b{color:var(--g);display:block}
+.kaf span{color:var(--tekst2);font-size:13px}
+.kaf .st{margin-left:auto;font-size:12px;color:var(--zielen);font-weight:600;white-space:nowrap}
+.zad{display:none}
+.zad.ot{display:block}
+.opis{background:#fff;border:1px solid var(--ramka);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.opis p{margin:0 0 8px}.opis p:last-child{margin:0}
+.pyt{background:#fff;border:1px solid var(--ramka);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.pyt .t{font-weight:600;margin-bottom:8px}
+.pyt .t small{color:var(--tekst2);font-weight:400}
+.opc{display:flex;flex-wrap:wrap;gap:8px}
+.opc label{flex:1 1 150px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--ramka);border-radius:8px;padding:8px 10px;cursor:pointer;background:#fff;font-size:14px}
+.opc label:hover{border-color:var(--g)}
+.opc input{accent-color:var(--g)}
+.opc label.zaz{border-color:var(--g);background:var(--jasny)}
+.pyt.dobrze{border-color:var(--zielen);box-shadow:inset 4px 0 0 var(--zielen)}
+.pyt.zle{border-color:var(--czerwien);box-shadow:inset 4px 0 0 var(--czerwien)}
+.wyj{display:none;margin-top:8px;font-size:13.5px;color:var(--tekst2)}
+.sprawdzone .wyj{display:block}
+.pyt.zle .wyj b{color:var(--czerwien)}.pyt.dobrze .wyj b{color:var(--zielen)}
+table.pl{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+table.pl th,table.pl td{border:1px solid var(--ramka);padding:6px 8px;text-align:left}
+table.pl th{background:#EEF2F5;color:var(--g2);font-size:12.5px}
+table.pl td.c{text-align:center}
+.gantt{display:none;margin-top:12px}
+.sprawdzone .gantt{display:block}
+.gantt svg{width:100%;height:auto;background:#fff;border:1px solid var(--ramka);border-radius:8px}
+.dol{margin-top:16px}
+.wynik{display:none;background:#fff;border:2px solid var(--g);border-radius:10px;padding:12px 16px;margin-bottom:12px;font-weight:600;color:var(--g)}
+.sprawdzone .wynik{display:block}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:44px;min-width:260px;flex:1 1 260px;border-radius:8px;border:1.5px solid var(--g);background:var(--g);color:#fff;font:600 15px var(--font);cursor:pointer}
+.btn:hover{background:var(--g2)}
+.zakres{font-size:13px;color:var(--tekst2);margin:-6px 0 14px}
+.h2{color:var(--g);font-size:18px;margin:18px 0 8px}
+.lnk{display:inline-block;background:var(--m);color:var(--g2);font-weight:700;border-radius:8px;padding:8px 14px;text-decoration:none}
+.kaf.w .nr{background:var(--m);color:var(--g2)}
+.rc{display:inline-block;font-family:monospace;font-size:13px;background:#EEF2F5;border-radius:4px;padding:1px 6px;margin-left:4px}
+.krok{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--ramka);border-radius:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.krok input{width:20px;height:20px;accent-color:var(--zielen);margin-top:2px;flex:none}
+.krok.zr{border-color:var(--zielen);background:#F1F8F3}.krok.zr span{color:var(--tekst2)}
+.postep{font-weight:700;color:var(--g);margin:8px 0}
+</style>
+</head>
+<body>
+<div class="str">
+  <!-- lista zadań -->
+  <div id="lista">
+    <span class="znak">D02 · Zadania</span>
+    <h1>Plan realizacji projektu</h1>
+    <p class="pod">Przykład: projekt usprawnienia obsługi zgłoszeń awarii od najemców.</p>
+    <div class="kaf" data-z="z1"><div class="nr">Z01</div><div><b>Etap, produkt czy zadanie?</b><span>Rozpoznaj elementy podziału pracy (WBS).</span></div><div class="st" id="st-z1"></div></div>
+    <div class="kaf" data-z="z2"><div class="nr">Z02</div><div><b>Czego brakuje w etapie?</b><span>Znajdź zadania niemerytoryczne, które trzeba dopisać.</span></div><div class="st" id="st-z2"></div></div>
+    <div class="kaf" data-z="z3"><div class="nr">Z03</div><div><b>Kto jest kim w RACI?</b><span>Przypisz role i znajdź błędy w macierzy odpowiedzialności.</span></div><div class="st" id="st-z3"></div></div>
+    <div class="kaf" data-z="z4"><div class="nr">Z04</div><div><b>Logika harmonogramu</b><span>Zadania związane i niezwiązane, kolejność i opóźnienia.</span></div><div class="st" id="st-z4"></div></div>
+    <div class="kaf w" data-z="w1"><div class="nr">W1</div><div><b>Warsztat: plan realizacji</b><span>Lista kontrolna i instrukcja pracy w planerze, krok po kroku do odhaczenia.</span></div><div class="st" id="st-w1"></div></div>
+  </div>
+
+  <!-- Z01 -->
+  <div class="zad" id="z1">
+    <span class="znak">Z01</span><h1>Etap, produkt czy zadanie?</h1>
+    <div class="opis"><p>Zespół projektu usprawnienia obsługi zgłoszeń awarii zapisał w planie dziesięć pozycji. Przy każdej wybierz, czy to etap, produkt, czy zadanie.</p>
+    <p><b>Etap</b> to część projektu zakończona kamieniem milowym. <b>Produkt</b> to rzecz, która powstaje i zostaje po zakończeniu pracy. <b>Zadanie</b> to czynność, którą ktoś wykonuje, żeby produkt powstał.</p></div>
+    <div class="pyty"></div>
+  </div>
+
+  <!-- Z02 -->
+  <div class="zad" id="z2">
+    <span class="znak">Z02</span><h1>Czego brakuje w etapie?</h1>
+    <div class="opis"><p>W etapie <b>Koncepcja rozwiązania</b> zespół zapisał tylko zadania merytoryczne:</p>
+    <p>• przygotowanie projektu formularza zgłoszenia awarii dla najemców<br>• opracowanie zasad kwalifikacji pilności awarii<br>• przygotowanie projektu instrukcji przyjmowania zgłoszeń</p>
+    <p>Instrukcja wymaga opinii kierowników administracji i uchwały Zarządu, formularz ma się znaleźć na stronie PTBS, a druki formularzy kupuje się zgodnie z procedurą zamówień. Przy każdym zadaniu niemerytorycznym wybierz, czy trzeba je dopisać do tego etapu.</p></div>
+    <div class="pyty"></div>
+  </div>
+
+  <!-- Z03 -->
+  <div class="zad" id="z3">
+    <span class="znak">Z03</span><h1>Kto jest kim w RACI?</h1>
+    <div class="opis"><p>Produkt: <b>Wzór formularza zgłoszenia awarii</b> w projekcie usprawnienia obsługi zgłoszeń awarii.</p>
+    <p><b>R</b> wykonuje pracę (może być kilka osób). <b>A</b> odpowiada za produkt i go zatwierdza (zawsze jedna osoba). <b>C</b> jest konsultowany przed decyzją. <b>I</b> jest informowany o wyniku. Przy zadaniu wpisuje się tylko R, a A, C i I zadanie przejmuje z produktu.</p>
+    <p><b>Część A</b> (pytania 1–6): przy każdym opisie wybierz rolę. <b>Część B</b> (pytania 7–11): przy każdym wierszu wybierz „poprawnie” albo rodzaj błędu. Skróty osób: JC, NT, PS (kierownik projektu), KA (kierownik administracji), KG (sponsor).</p></div>
+    <div class="pyty"></div>
+  </div>
+
+  <!-- Z04 -->
+  <div class="zad" id="z4">
+    <span class="znak">Z04</span><h1>Logika harmonogramu</h1>
+    <div class="opis"><p>Plan etapu <b>Diagnoza</b>. Czas trwania podany jest w dniach roboczych. Zadanie z poprzednikiem zaczyna się następnego dnia po zakończeniu poprzednika. Zadanie z kilkoma poprzednikami czeka na zakończenie ich wszystkich.</p>
+    <table class="pl"><tr><th>Zadanie</th><th>Nazwa</th><th class="c">Dni</th><th>Poprzedniki</th></tr>
+    <tr><td>A</td><td>zestawienie zgłoszeń z rejestru według rodzaju awarii</td><td class="c">5</td><td>—</td></tr>
+    <tr><td>B</td><td>rozmowy z administratorami budynków</td><td class="c">8</td><td>—</td></tr>
+    <tr><td>C</td><td>analiza przyczyn opóźnień w usuwaniu awarii</td><td class="c">4</td><td>A</td></tr>
+    <tr><td>D</td><td>przygotowanie raportu z diagnozy</td><td class="c">3</td><td>B, C</td></tr>
+    <tr><td>E</td><td>przesłanie raportu do sponsora i czas na uwagi</td><td class="c">5</td><td>D</td></tr>
+    <tr><td>KM1</td><td>sponsor potwierdza wartość projektu</td><td class="c">0</td><td>E</td></tr></table></div>
+    <div class="pyty"></div>
+    <div class="gantt"><svg id="gsvg" viewBox="0 0 860 250"></svg></div>
+  </div>
+
+  <!-- W1 -->
+  <div class="zad" id="w1">
+    <span class="znak">W1 · Warsztat</span><h1>Plan realizacji Waszego projektu</h1>
+    <div class="opis"><p>Pisze jedna osoba z zespołu: loguje się swoim kodem, otwiera <b>Narzędziownik</b>, a w nim <b>Plan realizacji projektu</b>. Pozostali patrzą na ten sam ekran. Odhaczajcie kolejne kroki: ta strona zapamiętuje, na którym kroku jest zespół.</p>
+    <p><a class="lnk" href="planer.html?t=T04" target="_blank" rel="noopener">Otwórz Plan realizacji projektu w nowej karcie</a> · <a class="lnk" href="projekt.html#D02" target="_blank" rel="noopener">Narzędziownik</a></p></div>
+    <h2 class="h2">Krok 1. Co już jest w planie?</h2>
+    <div id="w1lk"></div>
+    <h2 class="h2">Krok 2. Instrukcja pracy</h2>
+    <div id="w1kr"></div>
+  </div>
+
+  <div class="dol" id="dol" style="display:none">
+    <div class="wynik" id="wynik"></div>
+    <div class="btns"><button class="btn" id="bSpr">Sprawdź wyniki</button><button class="btn" id="bZam">Zamknij i powróć do listy zadań</button></div>
+  </div>
+</div>
+<script>
+const Z={
+ z1:[
+  ["Diagnoza","etap","Część projektu zakończona kamieniem milowym KM1."],
+  ["Raport z analizy zgłoszeń awarii z 2026 roku","produkt","Rzecz, która powstaje i zostaje: raport."],
+  ["zestawienie zgłoszeń z rejestru według rodzaju awarii i czasu usunięcia","zadanie","Czynność, dzięki której powstaje raport."],
+  ["rozmowy z administratorami budynków o przyczynach opóźnień","zadanie","Czynność wykonywana w diagnozie."],
+  ["Koncepcja rozwiązania","etap","Część projektu zakończona kamieniem milowym KM2."],
+  ["Wzór formularza zgłoszenia awarii dla najemców","produkt","Rzecz, która powstaje i zostaje: wzór formularza."],
+  ["przygotowanie projektu formularza","zadanie","Czynność prowadząca do wzoru formularza."],
+  ["Instrukcja przyjmowania zgłoszeń przez dział obsługi","produkt","Rzecz, która powstaje i zostaje: instrukcja."],
+  ["przeszkolenie pracowników działu obsługi","zadanie","Czynność wykonywana przy wdrożeniu."],
+  ["Wdrożenie","etap","Część projektu kończąca się przekazaniem rozwiązania właścicielowi."]
+ ].map(([t,o,w])=>({t,opc:["etap","produkt","zadanie"],o,w})),
+ z2:[
+  ["przesłanie projektu instrukcji do opinii kierownikom administracji","dopisać","Instrukcja wymaga opinii, więc trzeba ją wysłać."],
+  ["czas na opinię i poprawki po opinii","dopisać","Opinia i poprawki trwają, nawet jeśli zespół w tym czasie nic nie pisze."],
+  ["przygotowanie materiałów na posiedzenie Zarządu i podjęcie uchwały","dopisać","Instrukcja wymaga uchwały, a Zarząd zbiera się w swoich terminach."],
+  ["uzgodnienie z działem IT umieszczenia formularza na stronie PTBS","dopisać","Formularz ma być na stronie, a robi to dział IT."],
+  ["zamówienie druku formularzy zgodnie z procedurą zamówień","dopisać","Zakup przechodzi przez procedurę, która ma własny czas trwania."],
+  ["zebranie danych o liczbie zgłoszeń z rejestru","nie dopisywać","To zadanie diagnozy, a nie koncepcji."],
+  ["przeszkolenie pracowników działu obsługi","nie dopisywać","To zadanie wdrożenia, a nie koncepcji."],
+  ["pomiar czasu usuwania awarii po wdrożeniu","nie dopisywać","To praca właściciela rozwiązania po zakończeniu projektu."]
+ ].map(([t,o,w])=>({t,opc:["dopisać","nie dopisywać"],o,w})),
+ z3:[
+  ["Pracownica działu obsługi przygotowuje projekt formularza zgłoszenia awarii.","R","Wykonuje pracę, więc ma literę R."],
+  ["Kierownik projektu sprawdza formularz i decyduje, że jest gotowy do pokazania sponsorowi.","A","Odpowiada za produkt i go zatwierdza, więc ma literę A."],
+  ["Administrator budynku przed zatwierdzeniem formularza zgłasza uwagi z praktyki.","C","Jego zdanie trzeba poznać przed decyzją, więc jest konsultowany (C)."],
+  ["Radca prawny przed decyzją sprawdza zgodność formularza z przepisami o ochronie danych.","C","Opiniuje przed decyzją, więc jest konsultowany (C)."],
+  ["Członek zespołu nanosi poprawki po opiniach.","R","Wykonuje pracę, więc ma literę R."],
+  ["Pracownicy działu obsługi dostają informację, od kiedy formularz obowiązuje.","I","Dostają informację o wyniku i nie biorą udziału w pracy, więc są informowani (I)."]
+ ].map(([t,o,w])=>({t,opc:["R","A","C","I"],o,w})).concat([
+  ["Raport z analizy zgłoszeń: <span class='rc'>R: JC, NT · A: PS · C: KA · I: KG</span>","poprawnie","Jedna osoba z literą A, są osoby wykonujące, konsultowany i informowany."],
+  ["Wzór formularza: <span class='rc'>R: NT · A: PS, JC</span>","kilka osób z A","Za produkt odpowiada zawsze jedna osoba. Przy dwóch osobach z literą A każda myśli, że decyduje druga."],
+  ["Instrukcja przyjmowania zgłoszeń: <span class='rc'>R: brak · A: PS</span>","A bez R","Ktoś odpowiada za produkt, ale nikt nie wykonuje pracy."],
+  ["Program szkolenia: <span class='rc'>R: JC, NT, PS, KA, KG · A: PS</span>","wszyscy z R","Gdy wszyscy mają literę R, nie wiadomo, kto konkretnie ma wykonać pracę."],
+  ["Zadanie „zestawienie zgłoszeń z rejestru”: <span class='rc'>R: NT · A: KA</span> (produkt ma A: PS)","zadanie z własnym A","Zadanie przejmuje A z produktu. Własne A przy zadaniu oznacza, że za jeden produkt odpowiadają dwie osoby."]
+ ].map(([t,o,w])=>({t,opc:["poprawnie","kilka osób z A","A bez R","wszyscy z R","zadanie z własnym A"],o,w}))),
+ z4:[
+  {t:"Które zadania są niezwiązane, czyli nie mają poprzednika?",opc:["A i B","A, B i C","tylko A","B i D"],o:"A i B",w:"A i B nie mają poprzedników, więc mogą się zacząć od pierwszego dnia."},
+  {t:"Które zadanie biegnie równolegle z zadaniami A i C?",opc:["B","D","E","żadne"],o:"B",w:"B trwa w dniach 1–8, a A i C w dniach 1–9. Nie zależą od siebie."},
+  {t:"Którego dnia zaczyna się zadanie D?",opc:["dnia 9","dnia 10","dnia 6","dnia 13"],o:"dnia 10",w:"D czeka na B (koniec w dniu 8) i na C (koniec w dniu 9). Zaczyna się po późniejszym z nich, czyli w dniu 10."},
+  {t:"Zadanie A opóźni się o 2 dni. O ile przesunie się KM1?",opc:["o 2 dni","o 1 dzień","nie przesunie się","o 4 dni"],o:"o 2 dni",w:"A i C leżą na najdłuższym ciągu do KM1 (A → C → D → E). Opóźnienie A przesuwa C, D, E i KM1 o tyle samo. To ścieżka krytyczna."},
+  {t:"Zadanie B opóźni się o 2 dni. O ile przesunie się KM1?",opc:["o 2 dni","o 1 dzień","nie przesunie się","o 3 dni"],o:"o 1 dzień",w:"B ma 1 dzień zapasu: kończy się w dniu 8, a D i tak czeka do dnia 9 na C. Z 2 dni opóźnienia 1 dzień zjada zapas, a 1 dzień przesuwa D, E i KM1."},
+  {t:"Ile dni z 17 dni do KM1 zajmuje zadanie niemerytoryczne E?",opc:["5","3","8","0"],o:"5",w:"E trwa 5 dni, czyli prawie jedną trzecią etapu. Czekanie na uwagi sponsora wydłuża projekt tak samo jak praca merytoryczna."}
+ ]
+};
+let akt=null;const stan={};
+const W1LK=["etapy projektu","działania z Waszej karty przypisane do etapów","KM1–KM4 na końcu etapów","osoby z zespołu i sponsor w słowniku osób"];
+const W1KR=["Przejrzyjcie działania przeniesione z karty i usuńcie powtórzenia.","W etapie Diagnoza nazwijcie produkty (rzeczowniki) i przenieście działania pod produkty, zmieniając ich poziom.","Dopiszcie zadania niemerytoryczne z listy typowych zadań: opinie, akceptacje, uchwały, zakupy, dostęp do danych.","Dopiszcie w słowniku osoby spoza zespołu, które coś wykonują albo opiniują.","Wpiszcie pełne RACI przy produktach i osobę wykonującą (R) przy każdym zadaniu diagnozy.","Przeliczcie czas pracy na czas trwania, wpiszcie dni i poprzedniki, sprawdźcie termin KM1.","W dalszych etapach wpiszcie produkty z ramowym terminem.","Usuńcie czerwone pola, tak żeby licznik „Do sprawdzenia” zniknął.","Zapiszcie kopię planu w Excelu (przycisk Excel)."];
+let W1S={lk:{},kr:{}};try{W1S=JSON.parse(localStorage.getItem("apm_d02_w1")||'{"lk":{},"kr":{}}');}catch(e){}
+function zapiszW1(){try{localStorage.setItem("apm_d02_w1",JSON.stringify(W1S));}catch(e){}const n=Object.values(W1S.kr).filter(Boolean).length;document.getElementById("st-w1").textContent=n?"postęp · "+n+"/"+W1KR.length:"";const p=document.getElementById("w1p");if(p)p.textContent="Zrobione kroki: "+n+" z "+W1KR.length+".";}
+function rysujW1(){
+  document.getElementById("w1lk").innerHTML=W1LK.map((t,i)=>"<div class='pyt'><div class='t'>"+(i+1)+". "+t+"</div><div class='opc'>"+["jest","brakuje"].map(o=>"<label class='"+(W1S.lk[i]===o?"zaz":"")+"'><input type='radio' name='lk"+i+"' value='"+o+"' data-i='"+i+"'"+(W1S.lk[i]===o?" checked":"")+">"+o+"</label>").join("")+"</div></div>").join("")+"<div class='opis' style='font-size:14px'>Gdy czegoś brakuje, zgłoście to prowadzącemu, zanim zaczniecie pracę.</div>";
+  document.getElementById("w1kr").innerHTML=W1KR.map((t,i)=>"<label class='krok"+(W1S.kr[i]?" zr":"")+"'><input type='checkbox' data-k='"+i+"'"+(W1S.kr[i]?" checked":"")+"><span><b>"+(i+1)+".</b> "+t+"</span></label>").join("")+"<div class='postep' id='w1p'></div>";
+  zapiszW1();}
+document.addEventListener("change",e=>{const t=e.target;if(t.closest("#w1lk")){W1S.lk[t.dataset.i]=t.value;rysujW1();}if(t.closest("#w1kr")){W1S.kr[t.dataset.k]=t.checked;rysujW1();}});
+function zapiszSt(){try{localStorage.setItem("apm_d02_st",JSON.stringify(stan));}catch(e){}}
+function pokaz(z){
+  akt=z;document.getElementById("lista").style.display="none";
+  if(z==="w1"){document.querySelectorAll(".zad").forEach(e=>e.classList.remove("ot","sprawdzone"));document.getElementById("w1").classList.add("ot");rysujW1();
+    const d=document.getElementById("dol");d.style.display="block";d.classList.remove("sprawdzone");document.getElementById("bSpr").style.display="none";scrollTo(0,0);return;}
+  document.getElementById("bSpr").style.display="";
+  document.querySelectorAll(".zad").forEach(e=>e.classList.remove("ot","sprawdzone"));
+  const el=document.getElementById(z);el.classList.add("ot");
+  const box=el.querySelector(".pyty");box.innerHTML=Z[z].map((p,i)=>"<div class='pyt' data-i='"+i+"'><div class='t'>"+(i+1)+". "+p.t+"</div><div class='opc'>"+p.opc.map(o=>"<label><input type='radio' name='"+z+"_"+i+"' value='"+o+"'>"+o+"</label>").join("")+"</div><div class='wyj'></div></div>").join("");
+  box.addEventListener("change",e=>{const l=e.target.closest(".opc");l.querySelectorAll("label").forEach(x=>x.classList.toggle("zaz",x.querySelector("input").checked));});
+  document.getElementById("dol").style.display="block";document.getElementById("dol").classList.remove("sprawdzone");
+  scrollTo(0,0);
+}
+function sprawdz(){
+  const el=document.getElementById(akt);let ok=0,bez=0;
+  el.querySelectorAll(".pyt").forEach(d=>{const p=Z[akt][+d.dataset.i],w=d.querySelector("input:checked");
+    d.classList.remove("dobrze","zle");const dob=w&&w.value===p.o;if(!w)bez++;if(dob)ok++;
+    d.classList.add(dob?"dobrze":"zle");d.querySelector(".wyj").innerHTML=(dob?"<b>Dobrze.</b> ":"<b>Poprawna odpowiedź: "+p.o+".</b> ")+p.w;});
+  el.classList.add("sprawdzone");const dol=document.getElementById("dol");dol.classList.add("sprawdzone");
+  const n=Z[akt].length;document.getElementById("wynik").textContent="Wynik: "+ok+" z "+n+" poprawnych odpowiedzi"+(bez?" (bez odpowiedzi: "+bez+")":"")+".";
+  stan[akt]=ok+"/"+n;document.getElementById("st-"+akt).textContent="wykonane · "+stan[akt];
+  if(akt==="z4")gantt();zapiszSt();
+}
+function gantt(){ // wykres po sprawdzeniu
+  const Zd=[["A",1,5,"#4F86B8"],["B",1,8,"#4F86B8"],["C",6,9,"#4F86B8"],["D",10,12,"#4F86B8"],["E",13,17,"#C9971A"]],x0=60,dx=44,y0=40,dy=34;
+  let s="<style>text{font-family:Montserrat,Arial;font-size:12px;fill:#1A2733}</style>";
+  for(let d=1;d<=18;d++){s+="<text x='"+(x0+(d-1)*dx+dx/2)+"' y='22' text-anchor='middle' fill='#5A6873'>"+d+"</text><line x1='"+(x0+(d-1)*dx)+"' y1='28' x2='"+(x0+(d-1)*dx)+"' y2='236' stroke='#EEF1F4'/>";}
+  Zd.forEach(([n,a,b,k],i)=>{const y=y0+i*dy;s+="<text x='10' y='"+(y+15)+"' font-weight='700'>"+n+"</text><rect x='"+(x0+(a-1)*dx+2)+"' y='"+(y+4)+"' width='"+((b-a+1)*dx-4)+"' height='16' rx='3' fill='"+k+"'/>";});
+  const y=y0+5*dy;s+="<text x='10' y='"+(y+15)+"' font-weight='700'>KM1</text><rect x='"+(x0+17*dx-7)+"' y='"+(y+5)+"' width='14' height='14' fill='#E8B62C' transform='rotate(45 "+(x0+17*dx)+" "+(y+12)+")'/>";
+  s+="<rect x='"+(x0+8*dx+2)+"' y='"+(y0+dy+4)+"' width='"+(dx-4)+"' height='16' rx='3' fill='none' stroke='#2F7D4F' stroke-dasharray='4 3'/><text x='"+(x0+8*dx+dx/2)+"' y='"+(y0+dy+33)+"' text-anchor='middle' style='fill:#2F7D4F;font-size:11px'>zapas B</text>";
+  s+="<text x='"+(x0)+"' y='246' style='fill:#C8202E;font-size:11px'>Ścieżka krytyczna: A → C → D → E → KM1 · E (złoty) to zadanie niemerytoryczne</text>";
+  document.getElementById("gsvg").innerHTML=s;
+}
+document.querySelectorAll(".kaf").forEach(k=>k.onclick=()=>pokaz(k.dataset.z));
+try{Object.assign(stan,JSON.parse(localStorage.getItem("apm_d02_st")||"{}"));for(const k in stan){const e=document.getElementById("st-"+k);if(e)e.textContent="wykonane · "+stan[k];}}catch(e){}
+zapiszW1();
+{const h=location.hash.slice(1).toLowerCase();if(["z1","z2","z3","z4","w1"].includes(h)||["z01","z02","z03","z04"].includes(h))pokaz(h.length===3?"z"+h.slice(2):h);}
+document.getElementById("bSpr").onclick=sprawdz;
+document.getElementById("bZam").onclick=()=>{document.querySelectorAll(".zad").forEach(e=>e.classList.remove("ot"));document.getElementById("dol").style.display="none";document.getElementById("lista").style.display="block";scrollTo(0,0);};
+</script>
+</body>
+</html>

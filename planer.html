@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan realizacji projektu — Akademia Zarządzania Projektami PTBS</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="wspolne.js"></script>
+<script src="program.js"></script>
+<script src="dok_dane.js"></script>
+<script src="dok_definicje.js"></script>
+<style>
+:root{--g:#1F4460;--g2:#163248;--m:#E8B62C;--jasny:#F0F6FB;--ramka:#DDE2E7;--tekst:#1A2733;--tekst2:#5A6873;--czerwien:#C8202E;--km:#7A5B0E;--font:"Zmianologica Sans",Montserrat,"Segoe UI",Arial,sans-serif;--h:26px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--font);color:var(--tekst);font-size:12.5px;display:flex;flex-direction:column;overflow:hidden}
+.pasek{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--ramka);background:#fff}
+.tyt{margin-right:14px;line-height:1.15}
+.tyt b{display:block;font-size:15px;color:var(--g);white-space:nowrap}
+.tyt span{font-size:11px;color:var(--tekst2);white-space:nowrap}
+.ik{width:92px;flex:0 0 auto;height:48px;border-radius:6px;border:1.5px solid var(--g);background:var(--g);color:#fff;font:600 10.5px var(--font);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.ik svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ik.wl{background:var(--m);border-color:var(--m);color:var(--g2)}
+.sep{display:none}
+.ikony{flex:1 1 auto;display:flex;justify-content:space-evenly;align-items:center;gap:12px;min-width:0}
+.uw{display:none;gap:6px;flex-wrap:wrap;margin-top:2px}
+.uw.ok{display:flex}
+.zn{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.zn.cz{background:var(--czerwien);color:#fff}.zn.sz{background:#E3E8ED;color:var(--g2)}
+.tyt span#podtyt.ukr{display:none}
+/* podział ekranu */
+.obszar{flex:1 1 auto;display:flex;min-height:0}
+.panel-l{flex:0 0 auto;overflow:auto;position:relative}
+.panel-p{flex:1 1 auto;overflow:auto;position:relative;min-width:120px}
+.panel-l::-webkit-scrollbar{width:0;height:10px}
+.panel-l::-webkit-scrollbar-thumb,.panel-p::-webkit-scrollbar-thumb{background:#C9D2DA;border-radius:5px}
+.dzielnik{flex:0 0 6px;background:#E3E8ED;cursor:col-resize;border-left:1px solid var(--ramka);border-right:1px solid var(--ramka)}
+.dzielnik:hover,body.dziel .dzielnik{background:var(--m)}
+body:not(.vplan) .panel-p,body:not(.vplan) .dzielnik{display:none}
+body:not(.vplan) .panel-l{flex:1 1 auto}
+/* tabele */
+table{border-collapse:separate;border-spacing:0}
+th,td{border-right:1px solid var(--ramka);border-bottom:1px solid var(--ramka);padding:0;background:#fff;vertical-align:top;overflow:hidden}
+thead th{position:sticky;top:0;z-index:3;background:#EEF2F5;color:var(--g2);font-weight:600;font-size:11.5px;padding:0 6px;text-align:left;height:22px;vertical-align:middle;white-space:nowrap}
+thead tr.t2 th{top:22px}
+.s1{position:sticky;left:0;z-index:2}.s2{position:sticky;left:36px;z-index:2}
+thead .s1,thead .s2{z-index:4}
+th.rh{text-align:center;padding:0}
+.rsz{position:absolute;right:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5}
+.rsz:hover{background:rgba(31,68,96,.25)}
+td.nr{width:36px;min-width:36px;text-align:center;color:var(--tekst2);font-size:11px;background:#F7F8FA;position:relative;cursor:pointer;padding-top:6px}
+.rszw{position:absolute;left:0;right:0;bottom:-3px;height:7px;cursor:row-resize;z-index:3}
+.rszw:hover{background:rgba(31,68,96,.25)}
+textarea.k,input.k{display:block;border:0;outline:none;background:transparent;font:12.5px/1.35 var(--font);color:inherit;width:100%;padding:5px 6px;resize:none;overflow:hidden;height:25px}
+textarea.k:focus,input.k:focus{box-shadow:inset 0 0 0 2px var(--g);background:#fff}
+textarea.k:disabled,input.k:disabled{color:#8C97A1}
+input[type=date].k{padding:5px 2px;font-size:12px}
+input[type=date].k::-webkit-calendar-picker-indicator{opacity:.35;margin:0}
+input[type=number].k{text-align:center;-moz-appearance:textfield}
+input[type=number].k::-webkit-inner-spin-button{opacity:.4}
+td.raci textarea.k{text-align:center;font-weight:700;text-transform:uppercase}
+td.raci.blok{background:repeating-linear-gradient(135deg,#F4F6F8 0 4px,#ECEFF2 4px 8px)}
+.tx{display:block;padding:5px 6px;line-height:1.35}
+td.raci .tx{text-align:center;color:#9AA6B1;font-size:11.5px}
+td.dni .tx{text-align:center}
+td.wyl .tx{color:var(--g2);font-weight:600}
+td.blad{box-shadow:inset 0 0 0 2px var(--czerwien)}
+td.blad .k,td.blad .tx{color:var(--czerwien)}
+.wci{display:flex;align-items:flex-start}
+.tri,.ikm{width:16px;flex:0 0 16px;text-align:center;user-select:none;padding-top:7px;font-size:10px}
+.tri{color:var(--g);cursor:pointer}.ikm{color:#C9971A;font-size:11px;padding-top:6px}
+tr.l1 td{background:#EEF4F9}
+tr.l1 .k{font-weight:700;color:var(--g);font-size:13px}
+tr.l2 .k{font-weight:600}
+tr.kmw .k,tr.kmw .tx{color:var(--km)}
+tr.zak .k,tr.zak .tx,tr.zak td{color:#8C97A1}
+.k::placeholder{color:#A7B1BA}
+/* wykres */
+td.gantt{position:relative;padding:0}
+.bar{position:absolute;top:8px;height:10px;border-radius:2px;background:#4F86B8}
+.bar.sum{top:9px;height:6px;background:var(--g2);border-radius:0}
+.bar.sum::before,.bar.sum::after{content:"";position:absolute;top:6px;border:4px solid transparent;border-top-color:var(--g2)}
+.bar.sum::before{left:0;border-left-color:var(--g2)}.bar.sum::after{right:0;border-right-color:var(--g2)}
+.bar.ram{background:repeating-linear-gradient(135deg,#8FB1CF 0 5px,#D5E3EF 5px 10px);border:1px dashed #4F86B8;top:7px;height:12px}
+tr.zak .bar{background:#A9B6C1}tr.zak .bar.sum::before,tr.zak .bar.sum::after{border-top-color:#A9B6C1}
+.wk{position:absolute;top:0;bottom:0;border-left:1px solid #F0F2F4}
+.wolne{position:absolute;top:0;bottom:0;background:#F7F8FA}
+.dzis{position:absolute;top:0;bottom:0;border-left:2px dashed var(--czerwien);z-index:1}
+.km{position:absolute;top:7px;width:12px;height:12px;background:var(--m);transform:rotate(45deg);margin-left:-6px;z-index:2;border:1px solid #B88A10}
+.kmt{position:absolute;top:5px;font-size:10.5px;color:var(--km);white-space:nowrap}
+.skala{position:relative;height:22px}
+.skala span{position:absolute;top:4px;font-weight:400;font-size:11px}
+svg.strz{position:absolute;left:0;top:0;pointer-events:none;z-index:4;overflow:visible}
+/* zaznaczenie i przenoszenie */
+.zazn{position:absolute;border:2px solid var(--m);pointer-events:none;z-index:6;display:none}
+.zazn .kr{position:absolute;pointer-events:auto;cursor:move}
+.zazn .kr.g{left:-5px;right:-5px;top:-5px;height:8px}.zazn .kr.d{left:-5px;right:-5px;bottom:-5px;height:8px}
+.zazn .kr.l{top:-5px;bottom:-5px;left:-5px;width:8px}
+.zazn.gotowe{animation:miga .5s ease-in-out infinite alternate}
+@keyframes miga{from{border-color:var(--m);box-shadow:0 0 0 2px rgba(232,182,44,.5)}to{border-color:#fff3c4;box-shadow:none}}
+tr.ciag td{opacity:.45}
+tr.miejsce td{height:30px;background:#FFF8E1!important;border-top:2px solid var(--m);border-bottom:2px solid var(--m)}
+body.przeciaganie,body.przeciaganie *{cursor:move!important;user-select:none}
+body.rozmiar,body.rozmiar *,body.dziel,body.dziel *{user-select:none}
+.tyt a.wroc{display:inline-block;font-size:11px;color:var(--g);text-decoration:none;font-weight:700;margin-bottom:2px}
+.zapis{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--zielen,#2F7D4F);margin-top:2px}
+.zapis i{width:9px;height:9px;border-radius:50%;background:#2F7D4F;animation:zp 1.4s ease-in-out infinite}
+.zapis.trwa{color:var(--tekst2)}.zapis.trwa i{background:var(--m)}.zapis.blad{color:var(--czerwien)}.zapis.blad i{background:var(--czerwien);animation:none}
+@keyframes zp{50%{transform:scale(1.5);opacity:.5}}
+body.ro .obszar textarea,body.ro .obszar input{pointer-events:none}
+body.ro #bWczyt,body.ro .lacz{display:none!important}
+.info{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F5F5F7;z-index:50;font:600 16px var(--font);color:var(--g);text-align:center;padding:20px}
+/* T2: zaznaczenie komórek RACI */
+td.raci.zr{box-shadow:inset 0 0 0 2px var(--m);background:#FFF8E1}
+/* T4: poprzednik wstawiony przez program */
+td.c-pop.auto textarea.k{color:#9AA6B1}
+td.c-pop .pot{display:none;position:absolute;right:2px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--m);color:var(--g2);font-size:11px;font-weight:800;line-height:18px;text-align:center;cursor:pointer}
+td.c-pop{position:relative} td.c-pop.auto:hover .pot{display:block}
+/* T1: okno skrótu spoza słownika */
+.okienko{position:fixed;z-index:30;background:#fff;border:2px solid var(--m);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px 14px;width:330px;display:none}
+.okienko b{color:var(--g);font-size:13px;display:block;margin-bottom:6px}
+.okienko p{margin:0 0 8px;color:var(--tekst2);font-size:11.5px}
+.okienko .os{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.okienko .os span{width:44px;font-weight:700;color:var(--g)}
+.okienko .os input{flex:1;height:26px;border:1px solid var(--ramka);border-radius:4px;padding:0 6px;font:12px var(--font)}
+.okienko .pr{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.okienko button{height:28px;border-radius:5px;border:1.5px solid var(--g);background:var(--g);color:#fff;font:600 11.5px var(--font);padding:0 12px;cursor:pointer}
+.okienko button.dr{background:#fff;color:var(--g)}
+.komunikat{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g2);color:#fff;padding:8px 16px;border-radius:6px;font-size:12px;z-index:40;display:none}
+/* T6/T7: strzałki i łączenie */
+svg.strz path.hit{stroke:transparent;stroke-width:9;fill:none;pointer-events:stroke;cursor:pointer}
+svg.strz path.lin{fill:none}
+svg.strz path.lin.dec{stroke:var(--g);stroke-width:2}
+svg.strz path.lin.zw{stroke:#9AA6B1;stroke-width:1}
+svg.strz path.lin.zazn{stroke:var(--m)!important;stroke-width:3!important}
+.lacz{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--m);border:2px solid #fff;box-shadow:0 0 0 1px #B88A10;z-index:5;cursor:crosshair;display:none}
+.bar.cel,.km.cel{outline:2px solid var(--m);outline-offset:2px}
+.bar.puls,.km.puls{animation:pulsb .5s ease-in-out 3}
+@keyframes pulsb{50%{box-shadow:0 0 0 5px rgba(232,182,44,.7)}}
+body.laczenie,body.laczenie *{cursor:crosshair!important;user-select:none}
+/* menu */
+.menu{position:fixed;z-index:20;background:#fff;border:1px solid var(--ramka);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.15);padding:4px 0;display:none;min-width:270px}
+.menu div{padding:6px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:20px}
+.menu div:hover{background:var(--jasny)}
+.menu div i{font-style:normal;color:var(--tekst2);font-size:11px}
+.menu hr{border:0;border-top:1px solid var(--ramka);margin:4px 0}
+/* słownik */
+.slow{position:fixed;right:0;top:0;bottom:0;width:360px;background:#fff;border-left:1px solid var(--ramka);box-shadow:-6px 0 20px rgba(0,0,0,.1);z-index:15;display:none;flex-direction:column}
+.slow.ot{display:flex}
+.slow h2{font-size:15px;color:var(--g);margin:14px 16px 4px}
+.slow p{margin:0 16px 10px;color:var(--tekst2);font-size:11.5px}
+.slow table{margin:0 16px;width:calc(100% - 32px)}
+.slow td{height:30px;vertical-align:middle}
+.slow td.ini{width:60px}
+.slow td.ini input{text-transform:uppercase;font-weight:700;text-align:center}
+.slow td.x{width:30px;text-align:center;cursor:pointer;color:var(--tekst2)}
+.slow td.f{width:34px;text-align:center;cursor:pointer}
+.slow td.f.akt{background:var(--m)}
+.slow .dol{margin:12px 16px;display:flex;gap:8px}
+.slow .dol .ik{width:150px;height:30px;font-size:12px;flex-direction:row}
+body.filtr tbody tr:not(.traf):not(.l1) td{opacity:.3}
+body:not(.vplan) .cp{display:none}
+body:not(.vmac) .cm{display:none}
+@media print{.pasek .ik,.sep,.slow,.menu,.zazn,.rsz,.rszw,.dzielnik{display:none!important}.obszar,.panel-l,.panel-p{overflow:visible;display:block}body{overflow:visible;display:block}thead th{position:static}}
+</style>
+<style id="szer"></style>
+</head>
+<body class="vplan vmac">
+<div class="pasek">
+  <div class="tyt"><b id="tytul">Plan realizacji projektu</b><span id="podtyt">Planer: WBS · harmonogram · RACI</span><span class="uw" id="uw"></span><span class="zapis" id="zapis"></span></div>
+  <div class="ikony">
+  <button class="ik wl" id="bPlan" title="Pokaż lub ukryj wykres Gantta i daty"><svg viewBox="0 0 24 24"><path d="M3 5h8M6 10h10M9 15h7M13 20h8"/></svg>Harmonogram</button>
+  <button class="ik wl" id="bMac" title="Pokaż lub ukryj macierz odpowiedzialności"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M9 4v16M15 4v16"/></svg>Macierz RACI</button>
+  <span class="sep"></span>
+  <button class="ik" id="bSlow" title="Słownik osób: inicjały i nazwiska"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.6.2 4.4 1.8 5 4.8"/></svg>Osoby</button>
+  <span class="sep"></span>
+  <button class="ik" id="bXls" title="Zapisz kopię planu jako plik Excel (do czytania, druku i odtworzenia)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11l5 6M14 11l-5 6"/></svg>Excel</button>
+  <button class="ik" id="bJson" title="Zapisz dokładną kopię planu (JSON)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M10 11c-1 0-1.5.5-1.5 1.5v.5c0 .6-.3 1-1 1 .7 0 1 .4 1 1v.5c0 1 .5 1.5 1.5 1.5M14 11c1 0 1.5.5 1.5 1.5v.5c0 .6.3 1 1 1-.7 0-1 .4-1 1v.5c0 1-.5 1.5-1.5 1.5"/></svg>JSON</button>
+  <button class="ik" id="bXml" title="Zapisz plan do otwarcia w MS Project (XML)"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M10 12l-2 2.5 2 2.5M14 12l2 2.5-2 2.5"/></svg>MS Project</button>
+  <button class="ik" id="bWczyt" title="Odtwórz plan z zapisanego pliku Excel, JSON lub XML"><svg viewBox="0 0 24 24"><path d="M4 17v3h16v-3M12 4v11M7.5 10.5 12 15l4.5-4.5"/></svg>Wczytaj</button>
+  <span class="sep"></span>
+  <button class="ik" id="bDruk" title="Drukuj lub zapisz jako PDF"><svg viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="1"/><path d="M7 14h10v7H7z"/></svg>PDF</button>
+  </div>
+  <input type="file" id="plik" accept=".xlsx,.json,.xml" hidden>
+</div>
+<div class="obszar">
+  <div class="panel-l" id="L"><table id="t"></table>
+    <div class="zazn" id="zazn"><div class="kr g"></div><div class="kr d"></div><div class="kr l"></div></div>
+  </div>
+  <div class="dzielnik" id="dziel" title="Przeciągnij, aby zmienić podział między tabelą a wykresem"></div>
+  <div class="panel-p" id="P"><table id="g"></table><svg class="strz" id="strz"></svg></div>
+</div>
+
+<div class="okienko" id="okienko"></div>
+<div class="komunikat" id="komunikat"></div>
+<div class="menu" id="menuS"><div data-a="usunPol">Usuń połączenie <i>Delete</i></div></div>
+<div class="menu" id="menu">
+  <div data-a="nad">Wstaw wiersz powyżej <i>Insert</i></div>
+  <div data-a="pod">Wstaw wiersz poniżej</div>
+  <div data-a="km">Wstaw kamień milowy poniżej</div>
+  <hr>
+  <div data-a="potw">Potwierdź poprzednika</div>
+  <div data-a="rown">Równolegle z poprzednim</div>
+  <div data-a="bezp">Bez poprzednika</div>
+  <div data-a="raciGora">Kopiuj RACI z wiersza powyżej</div>
+  <hr>
+  <div data-a="wcPlus">Zwiększ wcięcie (niższy poziom) <i>Alt+Shift+→</i></div>
+  <div data-a="wcMinus">Zmniejsz wcięcie (wyższy poziom) <i>Alt+Shift+←</i></div>
+  <div data-a="gora">Przesuń w górę <i>Alt+Shift+↑</i></div>
+  <div data-a="dol">Przesuń w dół <i>Alt+Shift+↓</i></div>
+  <hr>
+  <div data-a="usun">Usuń wiersz <i>Ctrl+Delete</i></div>
+</div>
+
+<div class="slow" id="slow">
+  <h2>Słownik osób</h2>
+  <p>Inicjały wpisujecie w kolumnach R, A, C, I. Osobę można dopisać w każdej chwili, także spoza zespołu. Kliknięcie ◉ podświetla w planie wiersze tej osoby.</p>
+  <table id="tSlow"></table>
+  <div class="dol"><button class="ik" id="bDodOs">Dodaj osobę</button><button class="ik" id="bZamk">Zamknij</button></div>
+</div>
+
+<script>
+/* ===== dane startowe (wersja startowa z karty projektu P2) ===== */
+let ZESPOL="",PROJEKT="";
+let OSOBY=[];
+let KARTA={};
+const KMY={"Diagnoza":[["KM1","KM1 · diagnoza gotowa, sponsor potwierdza wartość projektu"]],"Koncepcja rozwiązania":[["KM2","KM2 · sponsor zatwierdza koncepcję rozwiązania"]],"Przygotowanie wdrożenia":[["KM3","KM3 · rozwiązanie gotowe do pilotażu"],["KM4","KM4 · pilotaż uruchomiony"]]};
+const KONIEC_AKADEMII="2027-03-30";
+const DZIS=new Date().toISOString().slice(0,10)<"2026-12-16"?"2026-12-16":new Date().toISOString().slice(0,10);
+
+let W=[],nid=1,wyb=-1,zwiniete=new Set(),filtr=null;
+const nowy=o=>Object.assign({id:nid++,poz:3,naz:"",od:"",do:"",dur:0,pop:[],popBad:null,raci:{R:"",A:"",C:"",I:""}},o);
+
+/* ===== kalendarz dni roboczych ===== */
+const SWIETA=new Set(["2026-11-11","2026-12-24","2026-12-25","2026-12-26","2027-01-01","2027-01-06","2027-03-28","2027-03-29","2027-05-01","2027-05-03","2027-05-16","2027-05-27","2027-08-15","2027-11-01","2027-11-11","2027-12-24","2027-12-25","2027-12-26"]);
+const D=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d));};
+const S=d=>d.toISOString().slice(0,10);
+const plus=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return S(d);};
+const roboczy=s=>{const w=D(s).getUTCDay();return w!==0&&w!==6&&!SWIETA.has(s);};
+const nastRob=s=>{let x=plus(s,1);while(!roboczy(x))x=plus(x,1);return x;};
+const naRob=s=>{let x=s;while(!roboczy(x))x=plus(x,1);return x;};
+const dodajRob=(s,n)=>{let x=s;for(let i=0;i<n;i++)x=nastRob(x);return x;};
+const ileRob=(a,b)=>{if(!a||!b||b<a)return 0;let n=0;for(let x=a;x<=b;x=plus(x,1))if(roboczy(x))n++;return n;};
+const pl=s=>s?s.split("-").reverse().join("."):"";
+const zPl=s=>{const m=String(s||"").trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):"";};
+
+/* ===== wersja startowa ===== */
+function startowa(){
+  for(const [etap,lista] of Object.entries(KARTA)){
+    const zak=etap==="Uruchomienie";
+    W.push(nowy({poz:1,naz:etap,zak}));
+    const p=nowy({poz:2,naz:zak?"Karta projektu":"",zak});W.push(p);
+    for(const d of lista)W.push(nowy({poz:3,naz:d,zak,od:zak?"2026-11-18":"",do:zak?"2026-12-16":"",dur:zak?ileRob("2026-11-18","2026-12-16"):0}));
+    let poprz=p.id;
+    for(const [kod,naz] of (KMY[etap]||[])){const k=nowy({poz:2,km:kod,naz,staly:true,pop:[{id:poprz,lag:0}]});W.push(k);poprz=k.id;}
+  }
+  W.forEach((w,i)=>{if(typ(w)==="dzialanie"&&!w.zak){const p=domyslnyPoprz(i);if(p)w.pop=[{id:p,lag:0,auto:true}];}});
+}
+
+/* ===== struktura ===== */
+const maDzieci=i=>i+1<W.length&&W[i+1].poz>W[i].poz;
+const blok=i=>{let k=i+1;while(k<W.length&&W[k].poz>W[i].poz)k++;return k;};
+const typ=w=>w.km?"km":["","etap","produkt","dzialanie"][w.poz];
+const indeks=id=>W.findIndex(w=>w.id===id);
+function numery(){const c=[0,0,0],m={};W.forEach(w=>{c[w.poz-1]++;for(let k=w.poz;k<3;k++)c[k]=0;m[w.id]=c.slice(0,w.poz).join(".");});return m;}
+function rodzicProdukt(i){for(let p=i-1;p>=0;p--){if(W[p].poz<W[i].poz)return W[p].poz===2&&!W[p].km?W[p]:null;}return null;}
+function ukryty(i){for(let p=i-1,poz=W[i].poz;p>=0;p--){if(W[p].poz<poz){if(zwiniete.has(W[p].id))return true;poz=W[p].poz;}}return false;}
+function przodek(a,b){const ia=indeks(a),ib=indeks(b);return ib>ia&&ib<blok(ia);}
+const lista=s=>(s||"").toUpperCase().split(/[,;\s]+/).filter(Boolean);
+/* T4: domyślny poprzednik — zadanie powyżej w tym samym etapie, a dla pierwszego zadania etapu kamień milowy poprzedniego etapu */
+function domyslnyPoprz(i){
+  for(let j=i-1;j>=0;j--){const x=W[j];if(x.poz===1){for(let k=j-1;k>=0;k--){if(W[k].km)return W[k].id;}return null;}if(typ(x)==="dzialanie")return x.id;}
+  return null;}
+/* T7: czy a zależy (pośrednio) od b */
+function zalezy(a,b,odw=new Set()){if(a===b)return true;if(odw.has(a))return false;odw.add(a);const w=W[indeks(a)];return !!w&&w.pop.some(p=>zalezy(p.id,b,odw));}
+
+/* ===== harmonogram ===== */
+let BLEDY={};
+const blad=(id,p,t)=>{(BLEDY[id]=BLEDY[id]||{})[p]=t;};
+function liczHarmonogram(){
+  BLEDY={};
+  const graf={};W.forEach(w=>graf[w.id]=w.pop.map(p=>p.id));
+  const stan={},wCyklu=new Set();
+  const dfs=(id,sc)=>{if(stan[id]===1){sc.slice(sc.indexOf(id)).forEach(x=>wCyklu.add(x));return;}if(stan[id]===2)return;stan[id]=1;sc.push(id);for(const p of graf[id]||[])dfs(p,sc);sc.pop();stan[id]=2;};
+  W.forEach(w=>dfs(w.id,[]));
+  W.forEach((w,i)=>{if(w.poz===2&&!w.km&&!maDzieci(i)){w.od=w.rod||"";w.do=w.rdo||"";w.ram=!!w.rod;w.wyl=false;}});
+  for(let n=0;n<12;n++){
+    for(let i=0;i<W.length;i++){const w=W[i];if(maDzieci(i)||!w.pop.length||w.zak||wCyklu.has(w.id))continue;
+      let max="",dec=null;w.kand={};for(const p of w.pop){const x=W[indeks(p.id)];if(!x||!x.do)continue;let s=nastRob(x.do);if(p.lag)s=dodajRob(s,p.lag);w.kand[p.id]=s;if(s>max){max=s;dec=p.id;}}
+      w.dec=dec;
+      if(!max)continue;if(!w.km&&!w.dur){w.od="";w.do="";continue;}w.od=max;w.do=w.km?max:dodajRob(max,w.dur-1);}
+    for(let i=W.length-1;i>=0;i--){const w=W[i];if(!maDzieci(i))continue;let mn="",mx="";for(let k=i+1;k<blok(i);k++){const x=W[k];if(x.od&&(!mn||x.od<mn))mn=x.od;if(x.do&&(!mx||x.do>mx))mx=x.do;}
+      if(mn){w.od=mn;w.do=mx;w.ram=false;w.wyl=true;}else if(w.poz===2&&!w.km){w.od=w.rod||"";w.do=w.rdo||"";w.ram=!!w.rod;w.wyl=false;}else{w.od="";w.do="";w.wyl=true;w.ram=false;}}
+  }
+  W.forEach((w,i)=>{
+    if(wCyklu.has(w.id))blad(w.id,"pop","Zależność w koło: działanie pośrednio zależy od samego siebie.");
+    if(w.popBad!=null)blad(w.id,"pop","Nie ma w planie wiersza o numerze: "+w.popBad);
+    if(w.zak)return;
+    const edyt=!maDzieci(i);
+    if(w.od&&w.do&&w.do<w.od)blad(w.id,"do","Koniec jest wcześniej niż początek.");
+    if(edyt&&w.od&&!roboczy(w.od))blad(w.id,"od","Początek wypada w dzień wolny ("+pl(w.od)+").");
+    if(edyt&&w.do&&!roboczy(w.do))blad(w.id,"do","Koniec wypada w dzień wolny ("+pl(w.do)+").");
+    if(edyt&&!w.pop.length&&w.od&&w.od<DZIS&&!w.ram)blad(w.id,"od","Działanie niezaczęte ma początek w przeszłości.");
+    if(w.do&&w.do>KONIEC_AKADEMII)blad(w.id,"do","Termin po zakończeniu Akademii (30.03.2027).");
+    const t=typ(w);
+    for(const r of ["R","A","C","I"]){const nz=lista(w.raci[r]).filter(x=>!OSOBY.some(o=>o.k===x));if(nz.length)blad(w.id,r,"Brak w słowniku osób: "+nz.join(", "));}
+    if(t==="produkt"&&w.naz){const a=lista(w.raci.A);if(a.length!==1)blad(w.id,"A",a.length?"W kolumnie A może być tylko jedna osoba.":"Brak osoby odpowiedzialnej (A).");if(!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");}
+    if(t==="dzialanie"&&w.naz&&w.od&&!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");
+  });
+  const nr=numery();W.forEach(w=>w.nast=[]);W.forEach(w=>w.pop.forEach(p=>{const x=W[indeks(p.id)];if(x)x.nast.push(nr[w.id]);}));
+}
+
+/* ===== ustawienia widoku zapamiętane w przeglądarce ===== */
+const KOL={naz:420,od:100,dni:52,do:100,pop:80,R:80,A:80,C:80,I:80};
+let SZ={},WYS={},LW=0;
+try{const z=JSON.parse(localStorage.getItem("apm_plan_szer")||"{}");SZ=z.sz||{};WYS=z.wys||{};LW=z.lw||0;}catch(e){}
+const zapiszSzer=()=>{try{localStorage.setItem("apm_plan_szer",JSON.stringify({sz:SZ,wys:WYS,lw:LW}));}catch(e){}};
+function stylSzer(){let c="";for(const k in KOL){const w=SZ[k]||KOL[k];c+=".c-"+k+"{width:"+w+"px;min-width:"+w+"px;max-width:"+w+"px}";}document.getElementById("szer").textContent=c;}
+
+/* ===== rysowanie ===== */
+const OD="2026-11-16",DO_="2027-04-12",PX=5;
+const dni=(a,b)=>Math.round((D(b)-D(a))/864e5),GW=dni(OD,DO_)*PX;
+const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const th=(k,txt,kl,extra)=>"<th class='c-"+k+" "+(kl||"")+"' data-k='"+k+"' "+(extra||"")+">"+txt+"<span class='rsz'></span></th>";
+const TL=document.getElementById("t"),TG=document.getElementById("g"),L=document.getElementById("L"),P=document.getElementById("P");
+let tlo="";
+function rysuj(){
+  liczHarmonogram();stylSzer();
+  const nr=numery();
+  let h="<thead><tr><th class='s1' rowspan=2 style='width:36px;min-width:36px'></th>"+th("naz","Etap · produkt · działanie · kamień milowy","s2"," rowspan=2");
+  h+=th("od","Początek","cp"," rowspan=2")+th("dni","Dni","cp"," rowspan=2 title='Dni robocze'")+th("do","Koniec","cp"," rowspan=2")+th("pop","Poprzedniki","cp"," rowspan=2");
+  h+="<th colspan=4 class='rh cm'>Macierz odpowiedzialności</th></tr><tr class='t2'>";
+  for(const [r,t] of [["R","wykonuje"],["A","odpowiada i zatwierdza"],["C","konsultowany"],["I","informowany"]])h+=th(r,r,"rh cm"," title='"+t+"' style='text-align:center'");
+  h+="</tr></thead><tbody>";
+  let g="<thead><tr><th style='padding:0'><div class='skala' style='width:"+GW+"px'>";
+  for(let d=OD.slice(0,8)+"01";d<DO_;d=S(new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),1))))g+="<span style='left:"+(Math.max(0,dni(OD,d))*PX+4)+"px'>"+D(d).toLocaleDateString("pl-PL",{month:"short",year:"numeric",timeZone:"UTC"})+"</span>";
+  g+="</div></th></tr><tr class='t2'><th style='padding:0'><div class='skala' style='width:"+GW+"px'>";
+  for(let d=OD;d<DO_;d=plus(d,7))g+="<span style='left:"+(dni(OD,d)*PX+2)+"px;font-size:10px;color:#8C97A1'>"+(+d.slice(8))+"</span>";
+  g+="</div></th></tr></thead><tbody>";
+  if(!tlo){for(let d=OD;d<DO_;d=plus(d,1))if(!roboczy(d))tlo+="<div class='wolne' style='left:"+dni(OD,d)*PX+"px;width:"+PX+"px'></div>";
+    for(let d=OD;d<DO_;d=plus(d,7))tlo+="<div class='wk' style='left:"+dni(OD,d)*PX+"px'></div>";
+    tlo+="<div class='dzis' style='left:"+dni(OD,DZIS)*PX+"px' title='dziś'></div>";}
+  const wiersze=W.map((w,i)=>[w,i]).concat([[{id:"n",poz:W.length?Math.max(2,W[W.length-1].poz):1,naz:"",raci:{},pop:[],nowy:true},W.length]]);
+  for(const [w,i] of wiersze){
+    if(!w.nowy&&ukryty(i))continue;
+    const sum=!w.nowy&&maDzieci(i),t=w.nowy?"":typ(w),B=BLEDY[w.id]||{};
+    const traf=filtr&&!w.nowy&&(["R","A","C","I"].some(r=>lista(w.raci[r]).includes(filtr))||(t==="dzialanie"&&(()=>{const p=rodzicProdukt(i);return p&&["A","C","I"].some(r=>lista(p.raci[r]).includes(filtr));})()));
+    const kl="l"+w.poz+(w.km?" kmw":"")+(w.zak?" zak":"")+(w.nowy?" nowy":"")+(traf?" traf":"");
+    const atr=" class='"+kl+"' data-i='"+i+"' data-id='"+w.id+"'"+(WYS[w.id]?" style='height:"+WYS[w.id]+"px'":"");
+    h+="<tr"+atr+"><td class='nr s1'>"+(w.nowy?"":nr[w.id]+"<span class='rszw'></span>")+"</td>";
+    const ph=w.nowy?"wpisz, aby dodać wiersz":t==="produkt"?"Produkt — do nazwania":"";
+    const znak=sum?"<span class='tri'>"+(zwiniete.has(w.id)?"▸":"▾")+"</span>":w.km?"<span class='ikm'>◆</span>":"<span class='tri'></span>";
+    h+="<td class='c-naz s2'><div class='wci' style='padding-left:"+((w.poz-1)*22)+"px'>"+znak+"<textarea class='k' rows=1 data-f='naz' placeholder='"+ph+"'"+(w.staly?" disabled":"")+">"+esc(w.naz)+"</textarea></div></td>";
+    const bl=p=>(B[p]?" blad":""),tt=p=>(B[p]?" title='"+esc(B[p])+"'":"");
+    // daty i dni
+    const prodRam=t==="produkt"&&!w.wyl;
+    const dataPole=pole=>{
+      if(w.nowy)return "<td class='c-"+pole+" cp'></td>";
+      if(w.wyl&&sum)return "<td class='c-"+pole+" cp wyl"+bl(pole)+"'"+tt(pole)+"><span class='tx'>"+pl(w[pole])+"</span></td>";
+      const zablok=w.zak||(pole==="od"&&w.pop.length)||(w.km&&pole==="do");
+      const wart=prodRam?(pole==="od"?w.rod:w.rdo)||"":w[pole]||"";
+      return "<td class='c-"+pole+" cp"+bl(pole)+"'"+tt(pole)+"><input class='k' type='date' data-f='"+pole+"' value='"+wart+"'"+(zablok?" disabled":"")+"></td>";};
+    let dniK;
+    if(w.nowy)dniK="<td class='c-dni dni cp'></td>";
+    else if(w.km)dniK="<td class='c-dni dni cp'><span class='tx'>0</span></td>";
+    else if((w.wyl&&sum)||w.zak)dniK="<td class='c-dni dni cp"+(sum?" wyl":"")+"'><span class='tx'>"+(ileRob(w.od,w.do)||"")+"</span></td>";
+    else dniK="<td class='c-dni dni cp'><input class='k' type='number' min='1' data-f='dni' value='"+(ileRob(w.od,w.do)||(w.dur&&w.pop.length?w.dur:"")||"")+"'></td>";
+    h+=dataPole("od")+dniK+dataPole("do");
+    const popTxt=w.popBad!=null?w.popBad:(w.pop||[]).map(p=>nr[p.id]+(p.lag?"+"+p.lag:"")).join("; ");
+    const auto=!w.nowy&&w.pop.length&&w.pop.every(p=>p.auto)&&w.popBad==null;
+    h+="<td class='c-pop cp"+bl("pop")+(auto?" auto":"")+"'"+(auto&&!B.pop?" title='Poprzednika wstawił program. Kliknij ✓, aby go potwierdzić, albo wpisz innego.'":tt("pop"))+">"+(w.nowy||sum||w.zak?"":"<textarea class='k' rows=1 data-f='pop' title='np. 2.1.1; 2.1.3+2 (2 dni robocze po zakończeniu)'>"+esc(popTxt)+"</textarea>"+(auto?"<span class='pot' title='Potwierdź poprzednika'>✓</span>":""))+"</td>";
+    for(const r of ["R","A","C","I"]){
+      const otw=!w.nowy&&!w.zak&&(t==="produkt"||(t==="dzialanie"&&r==="R"));
+      if(otw)h+="<td class='c-"+r+" raci cm"+bl(r)+(wZaznR(i,r)?" zr":"")+"' data-r='"+r+"'"+tt(r)+"><textarea class='k' rows=1 data-o='"+r+"'>"+esc(w.raci[r])+"</textarea></td>";
+      else if(t==="dzialanie"){const p=rodzicProdukt(i);h+="<td class='c-"+r+" raci cm blok"+(wZaznR(i,r)?" zr":"")+"' data-r='"+r+"'><span class='tx' title='z produktu'>"+esc(p?p.raci[r]:"")+"</span></td>";}
+      else h+="<td class='c-"+r+" raci cm blok"+(wZaznR(i,r)?" zr":"")+"' data-r='"+r+"'></td>";
+    }
+    h+="</tr>";
+    // wiersz wykresu
+    g+="<tr"+atr+"><td class='gantt' style='width:"+GW+"px;min-width:"+GW+"px'>"+tlo;
+    if(w.od&&w.do){const x=dni(OD,w.od)*PX,ww=Math.max(PX,(dni(w.od,w.do)+1)*PX);let nast=(w.nast||[]).length?" · następniki: "+w.nast.join("; "):"";
+      if(w.pop.length>1&&w.dec){const d=W[indeks(w.dec)],inni=w.pop.filter(p=>p.id!==w.dec&&w.kand[p.id]).map(p=>{const x=W[indeks(p.id)];return nr[p.id]+" ("+pl(x.do)+"), zapas "+Math.max(0,ileRob(w.kand[p.id],w.od)-1)+" dni";});
+        nast+=" · czeka na: "+nr[w.dec]+" (kończy się najpóźniej, "+pl(d.do)+")"+(inni.length?" · pozostali poprzednicy: "+inni.join("; "):"");}
+      if(w.km)g+="<div class='km' data-b='"+w.id+"' style='left:"+(x+PX)+"px' title='"+esc(w.naz)+nast+"'></div><span class='kmt' style='left:"+(x+PX+10)+"px'>"+w.km+" "+pl(w.od)+"</span>";
+      else g+="<div class='bar"+(sum&&w.wyl?" sum":"")+(w.ram?" ram":"")+"' data-b='"+w.id+"' style='left:"+x+"px;width:"+ww+"px' title='"+esc(w.naz)+": "+pl(w.od)+" – "+pl(w.do)+nast+"'></div>";}
+    g+="</td></tr>";
+  }
+  TL.innerHTML=h+"</tbody>";TG.innerHTML=g+"</tbody>";
+  dopasuj();
+  const n=Object.values(BLEDY).reduce((a,b)=>a+Object.keys(b).length,0);
+  const npot=W.filter(w=>w.pop.length&&w.pop.every(p=>p.auto)).length,uw=document.getElementById("uw");
+  uw.innerHTML=(n?"<span class='zn cz' data-c='blad' title='Przejdź do pierwszego czerwonego pola'>Do sprawdzenia: "+n+"</span>":"")+(npot?"<span class='zn sz' data-c='pot' title='Przejdź do pierwszego poprzednika do potwierdzenia'>Poprzedniki do potwierdzenia: "+npot+"</span>":"");
+  uw.classList.toggle("ok",!!(n||npot));document.getElementById("podtyt").classList.toggle("ukr",!!(n||npot));
+  rysujSlownik();
+  if(typeof planujZapis==="function")planujZapis();
+}
+// wysokości: pola tekstowe rosną, wiersze wykresu mają tę samą wysokość co wiersze tabeli
+function dopasuj(){
+  TL.querySelectorAll("textarea.k").forEach(a=>{a.style.height="25px";a.style.height=Math.max(25,a.scrollHeight)+"px";});
+  TL.querySelectorAll("tbody tr[style]").forEach(tr=>{const hh=parseInt(tr.style.height);tr.querySelectorAll("textarea.k").forEach(a=>{if(a.scrollHeight<hh)a.style.height=(hh-1)+"px";});});
+  const lr=TL.querySelectorAll("thead tr"),gr=TG.querySelectorAll("thead tr");lr.forEach((r,j)=>{if(gr[j])gr[j].style.height=r.getBoundingClientRect().height+"px";});
+  const lb=TL.querySelectorAll("tbody tr"),gb=TG.querySelectorAll("tbody tr");lb.forEach((r,j)=>{if(gb[j])gb[j].style.height=r.getBoundingClientRect().height+"px";});
+  strzalki();ramka();
+}
+function strzalki(){
+  const svg=document.getElementById("strz");svg.innerHTML="";
+  if(!document.body.classList.contains("vplan"))return;
+  const r0=P.getBoundingClientRect(),TT=TG.getBoundingClientRect();svg.setAttribute("width",TT.width);svg.setAttribute("height",TT.height);
+  let s="<defs><marker id='gr' markerWidth='6' markerHeight='6' refX='5' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 z' fill='#5A6873'/></marker></defs>";
+  const poz=id=>{const el=TG.querySelector("[data-b='"+id+"']");if(!el)return null;const b=el.getBoundingClientRect();return{x1:b.left-r0.left+P.scrollLeft,x2:b.right-r0.left+P.scrollLeft,y:b.top+b.height/2-r0.top+P.scrollTop};};
+  s+="<defs><marker id='grd' markerWidth='6' markerHeight='6' refX='5' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 z' fill='#1F4460'/></marker><marker id='grz' markerWidth='6' markerHeight='6' refX='5' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 z' fill='#E8B62C'/></marker></defs>";
+  W.forEach(w=>w.pop.forEach(q=>{const a=poz(q.id),b=poz(w.id);if(!a||!b)return;const sx=a.x2,sy=a.y,ex=b.x1,ey=b.y;let d;
+    if(ex>=sx+14)d="M"+sx+","+sy+" H"+(sx+6)+" V"+ey+" H"+(ex-1);else{const my=sy+(ey>sy?13:-13);d="M"+sx+","+sy+" H"+(sx+6)+" V"+my+" H"+(ex-10)+" V"+ey+" H"+(ex-1);}
+    const wiele=w.pop.length>1,dec=wiele&&w.dec===q.id,zz=selStrz&&selStrz.t===w.id&&selStrz.p===q.id;
+    s+="<path class='lin"+(wiele?(dec?" dec":" zw"):"")+(zz?" zazn":"")+"' d='"+d+"' stroke='#5A6873' stroke-width='1' marker-end='url(#"+(zz?"grz":dec?"grd":"gr")+")'/>";
+    s+="<path class='hit' d='"+d+"' data-t='"+w.id+"' data-p='"+q.id+"'><title>"+"Połączenie: "+(numery()[q.id])+" → "+(numery()[w.id])+". Kliknij, aby zaznaczyć; Delete usuwa.</title></path>";}));
+  svg.innerHTML=s;
+}
+/* wspólne przewijanie w pionie */
+L.addEventListener("scroll",()=>{if(Math.abs(P.scrollTop-L.scrollTop)>1)P.scrollTop=L.scrollTop;if(!drag)ramka();});
+P.addEventListener("scroll",()=>{if(Math.abs(L.scrollTop-P.scrollTop)>1)L.scrollTop=P.scrollTop;});
+/* dzielnik */
+const DZ=document.getElementById("dziel");
+function ustawPodzial(){L.style.width=(LW||Math.min(TL.getBoundingClientRect().width+2,innerWidth*0.62))+"px";}
+DZ.addEventListener("mousedown",e=>{e.preventDefault();const x0=e.clientX,w0=L.getBoundingClientRect().width;document.body.classList.add("dziel");
+  const mv=ev=>{LW=Math.max(200,Math.min(innerWidth-160,w0+ev.clientX-x0));L.style.width=LW+"px";strzalki();};
+  const up=()=>{document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);document.body.classList.remove("dziel");zapiszSzer();ramka();};
+  document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up);});
+DZ.addEventListener("dblclick",()=>{LW=0;zapiszSzer();ustawPodzial();ramka();});
+
+/* ===== edycja ===== */
+function zapisz(inp){
+  if(TYLKO)return "czekaj";
+  const tr=inp.closest("tr");let i=+tr.dataset.i;
+  if(tr.classList.contains("nowy")){if(!inp.value)return;const o=W[W.length-1];W.push(nowy({poz:o?Math.max(2,o.poz):1}));i=W.length-1;if(typ(W[i])==="dzialanie"){const p=domyslnyPoprz(i);if(p)W[i].pop=[{id:p,lag:0,auto:true}];}}
+  const w=W[i],f=inp.dataset.f;
+  if(inp.dataset.o){const nowa=lista(inp.value),nz=nowa.filter(x=>!OSOBY.some(o=>o.k===x));
+    if(nz.length){if(OK_.style.display!=="block")pytajOsoby(nz,inp,()=>{w.raci[inp.dataset.o]=nowa.join(", ");},()=>{});return "czekaj";}
+    w.raci[inp.dataset.o]=nowa.join(", ");return;}
+  if(f==="pop"){const nr=numery(),odw={},stare={};w.pop.forEach(p=>stare[p.id]=p);for(const [id,n] of Object.entries(nr))odw[n]=+id;
+    const cz=inp.value.split(/[;,]/).map(s=>s.trim()).filter(Boolean),wyn=[],zle=[];
+    for(const c of cz){const m=c.match(/^(\d+(?:\.\d+)*)\s*(?:\+\s*(\d+))?$/),id=m&&odw[m[1]];if(!id||id===w.id||przodek(id,w.id)||przodek(w.id,id))zle.push(c);else wyn.push({id,lag:m[2]?+m[2]:0});}
+    if(zle.length)w.popBad=inp.value;else{w.popBad=null;w.pop=wyn;if(!w.dur&&w.od&&w.do)w.dur=ileRob(w.od,w.do);if(!w.dur)w.dur=1;}return;}
+  const prodRam=typ(w)==="produkt"&&!w.wyl;
+  if(f==="dni"){const n=Math.max(1,parseInt(inp.value)||0);if(!inp.value)return;w.dur=n;
+    if(prodRam){if(w.rod)w.rdo=dodajRob(naRob(w.rod),n-1);return;}
+    if(w.od&&!w.pop.length)w.do=dodajRob(naRob(w.od),n-1);return;}
+  if((f==="od"||f==="do")&&prodRam){if(f==="od"){w.rod=inp.value;if(w.dur&&!w.rdo)w.rdo=dodajRob(naRob(w.rod),w.dur-1);}else w.rdo=inp.value;return;}
+  if(f==="od"){w.od=inp.value;if(w.km)w.do=inp.value;else if(w.dur&&w.od)w.do=dodajRob(naRob(w.od),w.dur-1);}
+  else if(f==="do")w.do=inp.value;else w[f]=inp.value;
+  if(w.od&&w.do)w.dur=ileRob(w.od,w.do);
+}
+TL.addEventListener("input",e=>{if(e.target.matches("textarea")){e.target.style.height="25px";e.target.style.height=Math.max(25,e.target.scrollHeight)+"px";const tr=e.target.closest("tr"),g=TG.querySelector("tbody tr[data-id='"+tr.dataset.id+"']");if(g)g.style.height=tr.getBoundingClientRect().height+"px";}});
+TL.addEventListener("change",e=>{if(!e.target.matches("input,textarea"))return;const f=e.target,id=f.closest("tr").dataset.id,pole=f.dataset.f||f.dataset.o;if(zapisz(f)==="czekaj")return;rysuj();fokus(id==="n"?W[W.length-1].id:id,pole);});
+TL.addEventListener("focusin",e=>{const tr=e.target.closest("tbody tr");if(!tr||tr.classList.contains("nowy"))return;wyb=+tr.dataset.i;ramka();});
+TL.addEventListener("click",e=>{const tr=e.target.closest("tbody tr");
+  if(e.target.classList.contains("tri")&&e.target.textContent){const id=+tr.dataset.id;zwiniete.has(id)?zwiniete.delete(id):zwiniete.add(id);rysuj();return;}
+  if(tr&&!tr.classList.contains("nowy")&&e.target.closest("td.nr")){wyb=+tr.dataset.i;ramka();}});
+function fokus(id,pole){const el=TL.querySelector("tr[data-id='"+id+"'] [data-f='"+pole+"'],tr[data-id='"+id+"'] [data-o='"+pole+"']");if(el)el.focus();}
+TL.addEventListener("keydown",e=>{
+  const inp=e.target;if(!inp.matches("input,textarea"))return;const tr=inp.closest("tr"),pole=inp.dataset.f||inp.dataset.o;
+  if(e.key==="Enter"&&!e.shiftKey||((e.key==="ArrowDown"||e.key==="ArrowUp")&&!e.altKey&&inp.type!=="date"&&inp.type!=="number"&&(inp.tagName!=="TEXTAREA"||inp.scrollHeight<40))){
+    e.preventDefault();const id=tr.dataset.id;if(zapisz(inp)==="czekaj")return;rysuj();
+    const rows=[...TL.querySelectorAll("tbody tr")];let idx=rows.findIndex(r=>r.dataset.id===(id==="n"?String(W[W.length-1].id):id));
+    idx+=e.key==="ArrowUp"?-1:1;const cel=rows[Math.max(0,Math.min(rows.length-1,idx))];if(cel)fokus(cel.dataset.id,pole);return;}
+  if(tr.classList.contains("nowy"))return;const i=+tr.dataset.i;
+  if(e.key==="Insert"){e.preventDefault();akcja("nad",i);}
+  if(e.key==="Delete"&&e.ctrlKey){e.preventDefault();akcja("usun",i);}
+  if(e.altKey&&e.shiftKey){const m={ArrowRight:"wcPlus",ArrowLeft:"wcMinus",ArrowUp:"gora",ArrowDown:"dol"}[e.key];if(m){e.preventDefault();akcja(m,i);}}
+});
+function akcja(a,i){
+  const w=W[i];let nw=i;
+  const zDom=k=>{const x=W[k];if(typ(x)==="dzialanie"){const p=domyslnyPoprz(k);if(p)x.pop=[{id:p,lag:0,auto:true}];const n=W[k+1];if(n&&typ(n)==="dzialanie"&&n.pop.length===1&&n.pop[0].auto&&n.pop[0].id===(p||-1))n.pop=[{id:x.id,lag:0,auto:true}];}};
+  if(a==="nad"){W.splice(i,0,nowy({poz:w.poz}));zDom(i);}
+  if(a==="pod"){const k=zwiniete.has(w.id)?blok(i):i+1;W.splice(k,0,nowy({poz:w.poz===1?2:w.poz}));zDom(k);nw=k;}
+  if(a==="potw"){w.pop.forEach(p=>delete p.auto);}
+  if(a==="rown"){const p=domyslnyPoprz(i),x=p&&W[indeks(p)];if(!x||typ(x)!=="dzialanie"){komunikat("Nad tym zadaniem nie ma zadania, z którym mogłoby biec równolegle.");return;}w.pop=x.pop.map(q=>({id:q.id,lag:q.lag}));if(!w.pop.length){w.od=x.od;w.dur=w.dur||ileRob(x.od,x.do)||1;w.do=dodajRob(naRob(w.od),w.dur-1);}if(!w.dur)w.dur=1;}
+  if(a==="bezp"){if(!w.dur&&w.od&&w.do)w.dur=ileRob(w.od,w.do);w.pop=[];w.popBad=null;}
+  if(a==="raciGora"){let j=i-1;while(j>=0&&typ(W[j])!==typ(w))j--;if(j<0){komunikat("Powyżej nie ma wiersza tego samego rodzaju.");return;}
+    if(typ(w)==="produkt")w.raci=Object.assign({},W[j].raci);else if(typ(w)==="dzialanie")w.raci.R=W[j].raci.R;else{komunikat("Przy etapie i kamieniu milowym nie wpisuje się ról.");return;}}
+  if(a==="km"){const k=zwiniete.has(w.id)?blok(i):i+1;W.splice(k,0,nowy({poz:Math.max(2,w.poz),km:"KM",pop:[{id:w.id,lag:0}]}));nw=k;}
+  if(a==="wcPlus"&&w.poz<3&&i>0&&W[i-1].poz>=w.poz){const k=blok(i);for(let j=i;j<k;j++)W[j].poz=Math.min(3,W[j].poz+1);}
+  if(a==="wcMinus"&&w.poz>1){const k=blok(i);for(let j=i;j<k;j++)W[j].poz--;}
+  if(a==="gora"&&i>0){const cz=W.splice(i,blok(i)-i);let p=i-1;while(p>0&&W[p].poz>cz[0].poz)p--;if(W[p].poz<cz[0].poz)p=i;W.splice(p,0,...cz);nw=p;}
+  if(a==="dol"){const k=blok(i);if(k<W.length&&W[k].poz>=w.poz){const k2=blok(k),cz=W.splice(i,k-i);W.splice(k2-cz.length,0,...cz);nw=k2-cz.length;}}
+  if(a==="usun"){const k=blok(i),ile=k-i;if(W.slice(i,k).some(x=>x.staly)){alert("Kamieni milowych Akademii (KM1–KM4) nie można usunąć.");return;}
+    if(ile>1&&!confirm("Usunąć wiersz razem z "+(ile-1)+" wierszami podrzędnymi?"))return;
+    const u=new Set(W.slice(i,k).map(x=>x.id));W.splice(i,ile);W.forEach(x=>x.pop=x.pop.filter(p=>!u.has(p.id)));nw=Math.min(i,W.length-1);}
+  wyb=nw;rysuj();if(W[nw])fokus(W[nw].id,"naz");
+}
+
+/* ===== zaznaczenie ramką i przenoszenie za krawędź ===== */
+const ZZ=document.getElementById("zazn");
+function ramka(){
+  if(wyb<0||!W[wyb]){ZZ.style.display="none";return;}
+  const ids=new Set(W.slice(wyb,blok(wyb)).map(x=>String(x.id)));
+  const rows=[...TL.querySelectorAll("tbody tr")].filter(r=>ids.has(r.dataset.id));if(!rows.length){ZZ.style.display="none";return;}
+  const r0=L.getBoundingClientRect(),a=rows[0].getBoundingClientRect(),b=rows[rows.length-1].getBoundingClientRect();
+  Object.assign(ZZ.style,{display:"block",left:(L.scrollLeft+1)+"px",top:(a.top-r0.top+L.scrollTop)+"px",width:(Math.min(TL.getBoundingClientRect().width,L.clientWidth)-3)+"px",height:(b.bottom-a.top)+"px"});
+}
+ZZ.querySelectorAll(".kr").forEach(k=>{k.addEventListener("mouseenter",()=>ZZ.classList.add("gotowe"));k.addEventListener("mouseleave",()=>{if(!drag)ZZ.classList.remove("gotowe");});});
+let drag=null;
+const miejsce=()=>{const m=document.createElement("tr");m.className="miejsce";m.innerHTML="<td colspan='30'></td>";return m;};
+ZZ.addEventListener("mousedown",e=>{if(!e.target.classList.contains("kr")||e.button!==0)return;e.preventDefault();
+  const i=wyb,k=blok(i);drag={i,k,przed:null,m:miejsce(),mg:miejsce()};document.body.classList.add("przeciaganie");
+  const ids=new Set(W.slice(i,k).map(x=>String(x.id)));[TL,TG].forEach(T=>T.querySelectorAll("tbody tr").forEach(r=>{if(ids.has(r.dataset.id))r.classList.add("ciag");}));});
+document.addEventListener("mousemove",e=>{if(!drag)return;
+  const lr=L.getBoundingClientRect();if(e.clientY<lr.top+60)L.scrollTop-=12;if(e.clientY>lr.bottom-30)L.scrollTop+=12;
+  ZZ.querySelectorAll(".kr").forEach(k=>k.style.pointerEvents="none");
+  const el=document.elementFromPoint(Math.min(e.clientX,lr.right-20),e.clientY),tr=el&&el.closest("#t tbody tr");
+  ZZ.querySelectorAll(".kr").forEach(k=>k.style.pointerEvents="");
+  if(!tr||tr===drag.m)return;const j=+tr.dataset.i;if(j>=drag.i&&j<drag.k&&!tr.classList.contains("nowy"))return;
+  const r=tr.getBoundingClientRect(),dol=e.clientY>r.top+r.height/2&&!tr.classList.contains("nowy");
+  const g=TG.querySelector("tbody tr[data-id='"+tr.dataset.id+"']");
+  if(dol){tr.after(drag.m);if(g)g.after(drag.mg);}else{tr.before(drag.m);if(g)g.before(drag.mg);}
+  drag.przed=tr.classList.contains("nowy")?W.length:dol?(zwiniete.has(W[j].id)?blok(j):j+1):j;
+  const mr=drag.m.getBoundingClientRect();ZZ.style.top=(mr.top-lr.top+L.scrollTop)+"px";ZZ.style.height=mr.height+"px";strzalki();});
+document.addEventListener("mouseup",()=>{if(!drag)return;const {i,k,przed}=drag;drag.m.remove();drag.mg.remove();drag=null;document.body.classList.remove("przeciaganie");ZZ.classList.remove("gotowe");
+  if(przed===null||(przed>=i&&przed<=k)){rysuj();return;}const cz=W.splice(i,k-i),cel=przed>i?przed-cz.length:przed;W.splice(cel,0,...cz);wyb=cel;rysuj();});
+
+/* ===== zmiana szerokości kolumn i wysokości wierszy ===== */
+let rs=null;
+TL.addEventListener("mousedown",e=>{
+  if(e.target.classList.contains("rsz")){e.preventDefault();const t_=e.target.closest("th");rs={typ:"k",k:t_.dataset.k,x:e.clientX,w:t_.getBoundingClientRect().width};document.body.classList.add("rozmiar");document.body.style.cursor="col-resize";}
+  if(e.target.classList.contains("rszw")){e.preventDefault();e.stopPropagation();const tr=e.target.closest("tr");rs={typ:"w",id:tr.dataset.id,y:e.clientY,h:tr.getBoundingClientRect().height,tr};document.body.classList.add("rozmiar");document.body.style.cursor="row-resize";}
+});
+document.addEventListener("mousemove",e=>{if(!rs)return;
+  if(rs.typ==="k"){SZ[rs.k]=Math.max(30,Math.round(rs.w+e.clientX-rs.x));stylSzer();}
+  else{const hh=Math.max(26,Math.round(rs.h+e.clientY-rs.y));rs.tr.style.height=hh+"px";WYS[rs.id]=hh;const g=TG.querySelector("tbody tr[data-id='"+rs.id+"']");if(g)g.style.height=hh+"px";}
+  ramka();});
+document.addEventListener("mouseup",()=>{if(!rs)return;rs=null;document.body.classList.remove("rozmiar");document.body.style.cursor="";zapiszSzer();rysuj();});
+TL.addEventListener("dblclick",e=>{
+  if(e.target.classList.contains("rsz")){const k=e.target.closest("th").dataset.k;
+    if(["naz","pop","R","A","C","I"].includes(k)){const cv=document.createElement("canvas").getContext("2d");cv.font="600 12.5px Montserrat";let m=40;
+      W.forEach(w=>{const t=k==="naz"?w.naz:k==="pop"?"":(w.raci[k]||"");m=Math.max(m,cv.measureText(t).width+(k==="naz"?(w.poz-1)*22+34:20));});SZ[k]=Math.min(900,Math.ceil(m));}
+    else delete SZ[k];zapiszSzer();rysuj();}
+  if(e.target.classList.contains("rszw")){delete WYS[e.target.closest("tr").dataset.id];zapiszSzer();rysuj();}
+});
+
+/* ===== menu ===== */
+const menu=document.getElementById("menu");let menuI=-1;
+TL.addEventListener("contextmenu",e=>{const tr=e.target.closest("tbody tr");if(!tr||tr.classList.contains("nowy"))return;e.preventDefault();menuI=+tr.dataset.i;wyb=menuI;ramka();menu.style.display="block";menu.style.left=Math.min(e.clientX,innerWidth-290)+"px";menu.style.top=Math.min(e.clientY,innerHeight-300)+"px";});
+menu.addEventListener("click",e=>{const d=e.target.closest("div[data-a]");if(d)akcja(d.dataset.a,menuI);menu.style.display="none";});
+document.addEventListener("click",e=>{if(!menu.contains(e.target))menu.style.display="none";});
+
+/* ===== komunikat ===== */
+let kt=null;function komunikat(t){const k=document.getElementById("komunikat");k.textContent=t;k.style.display="block";clearTimeout(kt);kt=setTimeout(()=>k.style.display="none",3500);}
+
+/* ===== T1: skrót spoza słownika ===== */
+const OK_=document.getElementById("okienko");
+function pytajOsoby(nz,pole,przyjmij,cofnij){
+  const r=(pole&&pole.getBoundingClientRect)?pole.getBoundingClientRect():{left:innerWidth/2-160,bottom:innerHeight/2-80};
+  OK_.innerHTML="<b>"+nz.join(", ")+(nz.length>1?" — tych skrótów":" — tego skrótu")+" nie ma w słowniku osób</b><p>Dopisz osobę do słownika albo popraw skrót. Dopóki skrótu nie ma w słowniku, nie zapisuje się w planie.</p>"+
+    nz.map(k=>"<div class='os'><span>"+esc(k)+"</span><input data-k='"+esc(k)+"' placeholder='imię i nazwisko, rola'></div>").join("")+
+    "<div class='pr'><button class='dr' data-x='popraw'>Popraw</button><button data-x='dodaj'>Dodaj do słownika</button></div>";
+  OK_.style.left=Math.max(8,Math.min(r.left-120,innerWidth-350))+"px";OK_.style.top=Math.min(r.bottom+6,innerHeight-220)+"px";OK_.style.display="block";
+  const p=OK_.querySelector("input");if(p)p.focus();
+  OK_.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.x==="dodaj"){const ins=[...OK_.querySelectorAll("input")];if(ins.some(x=>!x.value.trim())){ins.find(x=>!x.value.trim()).focus();return;}
+      ins.forEach(x=>OSOBY.push({k:x.dataset.k,n:x.value.trim()}));OK_.style.display="none";przyjmij();rysuj();komunikat("Dopisano do słownika: "+nz.join(", "));}
+    else{OK_.style.display="none";cofnij();rysuj();if(pole&&pole.closest){const id=pole.closest("tr")&&pole.closest("tr").dataset.id,o=pole.dataset&&pole.dataset.o;if(id&&o)fokus(id,o);}}};
+  OK_.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();OK_.querySelector("[data-x='dodaj']").click();}if(e.key==="Escape"){OK_.querySelector("[data-x='popraw']").click();}};
+}
+
+/* ===== T2: zaznaczanie i kopiowanie komórek RACI ===== */
+const RK=["R","A","C","I"];let selR=null;
+function wZaznR(i,r){if(!selR)return false;const i1=Math.min(selR.a.i,selR.b.i),i2=Math.max(selR.a.i,selR.b.i),k1=Math.min(RK.indexOf(selR.a.r),RK.indexOf(selR.b.r)),k2=Math.max(RK.indexOf(selR.a.r),RK.indexOf(selR.b.r)),k=RK.indexOf(r);return i>=i1&&i<=i2&&k>=k1&&k<=k2&&!ukryty(i);}
+function komorkiR(){const i1=Math.min(selR.a.i,selR.b.i),i2=Math.max(selR.a.i,selR.b.i),k1=Math.min(RK.indexOf(selR.a.r),RK.indexOf(selR.b.r)),k2=Math.max(RK.indexOf(selR.a.r),RK.indexOf(selR.b.r));
+  const wyn=[];for(let i=i1;i<=i2;i++){if(ukryty(i))continue;const row=[];for(let k=k1;k<=k2;k++)row.push({i,r:RK[k]});wyn.push(row);}return wyn;}
+const otwarte=(i,r)=>{const w=W[i],t=typ(w);return !w.zak&&(t==="produkt"||(t==="dzialanie"&&r==="R"));};
+function pokazZaznR(){TL.querySelectorAll("td.raci").forEach(td=>{const i=+td.closest("tr").dataset.i;td.classList.toggle("zr",!!td.dataset.r&&wZaznR(i,td.dataset.r));});}
+TL.addEventListener("mousedown",e=>{const td=e.target.closest("td.raci");if(!td||!td.dataset.r)return;const tr=td.closest("tr");if(tr.classList.contains("nowy"))return;const pt={i:+tr.dataset.i,r:td.dataset.r};
+  if(e.shiftKey&&selR){e.preventDefault();selR.b=pt;pokazZaznR();return;}selR={a:pt,b:pt};pokazZaznR();
+  if(td.classList.contains("blok")){e.preventDefault();L.focus();}});
+L.tabIndex=-1;
+function rozmiarR(){return selR?komorkiR().reduce((a,r)=>a+r.length,0):0;}
+document.addEventListener("copy",e=>{if(!selR)return;const a=document.activeElement;const wTabeli=a&&a.closest&&a.closest("td.raci");const czesc=wTabeli&&a.selectionStart!==a.selectionEnd;
+  if(czesc&&rozmiarR()===1)return;if(!wTabeli&&a!==L)return;
+  const tsv=komorkiR().map(row=>row.map(c=>{const w=W[c.i];if(typ(w)==="dzialanie"&&c.r!=="R"){const p=rodzicProdukt(c.i);return p?p.raci[c.r]:"";}return w.raci[c.r]||"";}).join("\t")).join("\n");
+  e.clipboardData.setData("text/plain",tsv);e.preventDefault();komunikat("Skopiowano komórek: "+rozmiarR());});
+document.addEventListener("paste",e=>{if(!selR)return;const a=document.activeElement;const wTabeli=a&&a.closest&&a.closest("td.raci");if(!wTabeli&&a!==L)return;
+  const txt=(e.clipboardData.getData("text/plain")||"").replace(/\r/g,"").replace(/\n$/,"");const siatka=txt.split("\n").map(r=>r.split("\t"));
+  const jedna=siatka.length===1&&siatka[0].length===1;if(jedna&&rozmiarR()===1&&wTabeli)return; // zwykłe wklejenie do jednego pola
+  e.preventDefault();const kom=komorkiR();let pom=0,ust=0;const zmiany=[];
+  if(jedna){kom.forEach(row=>row.forEach(c=>{if(otwarte(c.i,c.r)){zmiany.push([c,siatka[0][0]]);}else pom++;}));}
+  else{const i0=kom[0][0];const rows=[...TL.querySelectorAll("tbody tr:not(.nowy)")].map(r=>+r.dataset.i);let start=rows.indexOf(i0.i);
+    siatka.forEach((row,di)=>{const ii=rows[start+di];if(ii===undefined)return;row.forEach((v,dk)=>{const r=RK[RK.indexOf(i0.r)+dk];if(!r)return;if(otwarte(ii,r))zmiany.push([{i:ii,r},v]);else pom++;});});}
+  const nz=[...new Set(zmiany.flatMap(([c,v])=>lista(v)).filter(x=>!OSOBY.some(o=>o.k===x)))];
+  const wykonaj=()=>{zmiany.forEach(([c,v])=>{W[c.i].raci[c.r]=lista(v).join(", ");ust++;});rysuj();komunikat("Wklejono do komórek: "+ust+(pom?". Pominięto zablokowane: "+pom:""));};
+  if(nz.length)pytajOsoby(nz,wTabeli||L,wykonaj,()=>komunikat("Wklejenie cofnięte."));else wykonaj();});
+TL.addEventListener("keydown",e=>{if(e.key==="Escape"&&selR){selR=null;pokazZaznR();}},true);
+
+/* ===== T4: potwierdzenie poprzednika ===== */
+TL.addEventListener("click",e=>{if(!e.target.classList.contains("pot"))return;const i=+e.target.closest("tr").dataset.i;W[i].pop.forEach(p=>delete p.auto);rysuj();});
+document.getElementById("uw").addEventListener("click",e=>{const z=e.target.closest(".zn");if(!z)return;
+  let cel=null;if(z.dataset.c==="blad")cel=TL.querySelector("td.blad");else cel=TL.querySelector("td.c-pop.auto");
+  if(cel){cel.scrollIntoView({block:"center",inline:"nearest"});const k=cel.querySelector(".k");if(k)k.focus();}});
+
+/* ===== T7: łączenie zadań strzałkami na wykresie ===== */
+let selStrz=null,lacz=null;const LACZ=document.createElement("div");LACZ.className="lacz";P.appendChild(LACZ);let laczZ=null;
+const laczalny=el=>{if(!el)return false;const id=+el.dataset.b,w=W[indeks(id)];return !!w&&!w.zak&&(typ(w)==="dzialanie"||w.km)&&!el.classList.contains("sum")&&!el.classList.contains("ram");};
+TG.addEventListener("mousemove",e=>{if(lacz)return;const el=e.target.closest(".bar,.km");if(!laczalny(el))return;const r0=P.getBoundingClientRect(),b=el.getBoundingClientRect();
+  laczZ=+el.dataset.b;LACZ.style.left=(b.right-r0.left+P.scrollLeft-2)+"px";LACZ.style.top=(b.top+b.height/2-r0.top+P.scrollTop-6)+"px";LACZ.style.display="block";LACZ.title="Przeciągnij do innego zadania, aby je połączyć";});
+P.addEventListener("mouseleave",()=>{if(!lacz)LACZ.style.display="none";});
+LACZ.addEventListener("mousedown",e=>{e.preventDefault();e.stopPropagation();const r0=P.getBoundingClientRect(),x=LACZ.offsetLeft+6,y=LACZ.offsetTop+6;
+  lacz={z:laczZ,x,y,cel:null};document.body.classList.add("laczenie");
+  const svg=document.getElementById("strz");lacz.l=document.createElementNS("http://www.w3.org/2000/svg","line");Object.entries({x1:x,y1:y,x2:x,y2:y,stroke:"#E8B62C","stroke-width":2,"stroke-dasharray":"5 3"}).forEach(([k,v])=>lacz.l.setAttribute(k,v));svg.appendChild(lacz.l);});
+document.addEventListener("mousemove",e=>{if(!lacz)return;const r0=P.getBoundingClientRect();lacz.l.setAttribute("x2",e.clientX-r0.left+P.scrollLeft);lacz.l.setAttribute("y2",e.clientY-r0.top+P.scrollTop);
+  LACZ.style.display="none";const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest(".bar,.km");
+  TG.querySelectorAll(".cel").forEach(x=>x.classList.remove("cel"));lacz.cel=null;if(b&&laczalny(b)&&+b.dataset.b!==lacz.z){b.classList.add("cel");lacz.cel=+b.dataset.b;}});
+document.addEventListener("mouseup",()=>{if(!lacz)return;const {z,cel}=lacz;lacz.l.remove();lacz=null;document.body.classList.remove("laczenie");TG.querySelectorAll(".cel").forEach(x=>x.classList.remove("cel"));
+  if(!cel)return;const t=W[indeks(cel)],nr=numery();
+  if(t.pop.some(p=>p.id===z)){t.pop.forEach(p=>{if(p.id===z)delete p.auto;});rysuj();komunikat("To połączenie już jest: "+nr[z]+" → "+nr[cel]+".");return;}
+  if(zalezy(z,cel)){komunikat("Nie można połączyć: "+nr[z]+" już czeka na "+nr[cel]+". Powstałaby zależność w koło.");return;}
+  if(!t.dur&&!t.km)t.dur=(t.od&&t.do)?ileRob(t.od,t.do):1;t.pop.forEach(p=>delete p.auto);t.pop.push({id:z,lag:0});t.popBad=null;rysuj();
+  const nb=TG.querySelector("[data-b='"+cel+"']");if(nb){nb.classList.add("puls");}komunikat("Połączono: "+nr[z]+" → "+nr[cel]+". Zadanie "+nr[cel]+" czeka teraz na "+nr[z]+".");});
+/* zaznaczanie i usuwanie połączeń */
+const SV=document.getElementById("strz");
+SV.addEventListener("click",e=>{const p=e.target.closest("path.hit");if(!p)return;selStrz={t:+p.dataset.t,p:+p.dataset.p};strzalki();});
+SV.addEventListener("contextmenu",e=>{const p=e.target.closest("path.hit");if(!p)return;e.preventDefault();selStrz={t:+p.dataset.t,p:+p.dataset.p};strzalki();const m=document.getElementById("menuS");m.style.display="block";m.style.left=e.clientX+"px";m.style.top=e.clientY+"px";});
+function usunPolaczenie(){if(!selStrz)return;const t=W[indeks(selStrz.t)],nr=numery();if(!t)return;const opis=nr[selStrz.p]+" → "+nr[selStrz.t];
+  if(t.od&&t.do&&!t.km)t.dur=ileRob(t.od,t.do);t.pop=t.pop.filter(p=>p.id!==selStrz.p);selStrz=null;rysuj();komunikat("Usunięto połączenie "+opis+". Zadanie zostaje z dotychczasową datą.");}
+document.getElementById("menuS").addEventListener("click",e=>{if(e.target.closest("[data-a='usunPol']"))usunPolaczenie();document.getElementById("menuS").style.display="none";});
+document.addEventListener("click",e=>{const m=document.getElementById("menuS");if(!m.contains(e.target))m.style.display="none";if(selStrz&&!e.target.closest("path.hit")){selStrz=null;strzalki();}});
+document.addEventListener("keydown",e=>{if(e.key==="Delete"&&selStrz&&!e.target.matches("input,textarea")){e.preventDefault();usunPolaczenie();}});
+
+/* ===== widoki ===== */
+const bPlan=document.getElementById("bPlan"),bMac=document.getElementById("bMac");
+function widok(kl,inny){document.body.classList.toggle(kl);if(!document.body.classList.contains("vplan")&&!document.body.classList.contains("vmac"))document.body.classList.add(inny);
+  bPlan.classList.toggle("wl",document.body.classList.contains("vplan"));bMac.classList.toggle("wl",document.body.classList.contains("vmac"));if(!LW)ustawPodzial();dopasuj();}
+bPlan.onclick=()=>widok("vplan","vmac");bMac.onclick=()=>widok("vmac","vplan");
+
+/* ===== słownik osób ===== */
+const slow=document.getElementById("slow");
+function rysujSlownik(){let h="";
+  OSOBY.forEach((o,j)=>h+="<tr><td class='ini'><input class='k' data-j='"+j+"' data-p='k' maxlength=4 value='"+esc(o.k)+"'></td><td><input class='k' data-j='"+j+"' data-p='n' value='"+esc(o.n)+"' placeholder='imię i nazwisko, rola'></td><td class='f"+(filtr===o.k?" akt":"")+"' data-j='"+j+"' title='Podświetl wiersze tej osoby'>◉</td><td class='x' data-j='"+j+"' title='Usuń ze słownika'>✕</td></tr>");
+  document.getElementById("tSlow").innerHTML=h;}
+document.getElementById("tSlow").addEventListener("change",e=>{const j=+e.target.dataset.j,p=e.target.dataset.p;OSOBY[j][p]=p==="k"?e.target.value.toUpperCase().trim():e.target.value;rysuj();});
+document.getElementById("tSlow").addEventListener("click",e=>{const td=e.target.closest("td");if(!td)return;const j=+td.dataset.j;
+  if(td.classList.contains("f")){filtr=filtr===OSOBY[j].k?null:OSOBY[j].k;document.body.classList.toggle("filtr",!!filtr);rysuj();}
+  if(td.classList.contains("x")){if(confirm("Usunąć "+OSOBY[j].k+" ze słownika? Inicjały w planie zostaną i będą oznaczone jako brakujące."))OSOBY.splice(j,1);rysuj();}});
+document.getElementById("bSlow").onclick=()=>slow.classList.toggle("ot");
+document.getElementById("bZamk").onclick=()=>slow.classList.remove("ot");
+document.getElementById("bDodOs").onclick=()=>{OSOBY.push({k:"",n:""});rysuj();const ins=document.querySelectorAll("#tSlow input[data-p='k']");ins[ins.length-1].focus();};
+document.getElementById("bDruk").onclick=()=>print();
+
+/* ===== kopie: JSON, Excel, MS Project XML ===== */
+const nazwaPlikuPl=r=>"PTBS_2026_APM_"+ZESPOL+"_Plan_realizacji_projektu_"+new Date().toISOString().slice(0,10)+"."+r;
+const stanPlanu=(bezDaty)=>({rodzaj:"APM_Plan_realizacji",wersja:1,zespol:ZESPOL,zapisano:bezDaty?"":new Date().toISOString(),nid,OSOBY,W:W.map(w=>{const {nast,wyl,ram,kand,dec,...x}=w;return x;})});
+function pobierz(tresc,nazwa,typ_){const b=new Blob([tresc],{type:typ_}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nazwa;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+document.getElementById("bJson").onclick=()=>pobierz(JSON.stringify(stanPlanu(),null,1),nazwaPlikuPl("json"),"application/json");
+document.getElementById("bXls").onclick=()=>{
+  if(typeof XLSX==="undefined"){alert("Nie udało się wczytać modułu Excela. Sprawdź połączenie z internetem.");return;}
+  liczHarmonogram();const nr=numery();
+  const dane=[["Nr","Etap · produkt · działanie · kamień milowy","Rodzaj","Początek","Dni robocze","Koniec","Poprzedniki","R","A","C","I"]];
+  W.forEach((w,i)=>{const t=typ(w),p=t==="dzialanie"?rodzicProdukt(i):null;
+    dane.push([nr[w.id],"   ".repeat(w.poz-1)+w.naz,{etap:"etap",produkt:"produkt",dzialanie:"działanie",km:"kamień milowy"}[t],pl(w.od),w.km?0:ileRob(w.od,w.do)||"",pl(w.do),w.pop.map(q=>nr[q.id]+(q.lag?"+"+q.lag:"")).join("; "),w.raci.R,p?p.raci.A:w.raci.A,p?p.raci.C:w.raci.C,p?p.raci.I:w.raci.I]);});
+  const ws=XLSX.utils.aoa_to_sheet(dane);ws["!cols"]=[8,70,14,11,8,11,14,10,8,10,10].map(w=>({wch:w}));ws["!rows"]=[{}].concat(W.map(w=>({level:w.poz-1})));
+  const ws2=XLSX.utils.aoa_to_sheet([["Inicjały","Osoba"]].concat(OSOBY.map(o=>[o.k,o.n])));ws2["!cols"]=[{wch:10},{wch:40}];
+  const js=JSON.stringify(stanPlanu()),kaw=[];for(let p=0;p<js.length;p+=30000)kaw.push([js.slice(p,p+30000)]);
+  const ws3=XLSX.utils.aoa_to_sheet([["Dane techniczne do odtworzenia planu – nie zmieniać"]].concat(kaw));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Plan realizacji");XLSX.utils.book_append_sheet(wb,ws2,"Słownik osób");XLSX.utils.book_append_sheet(wb,ws3,"_dane");
+  wb.Workbook={Sheets:[{Hidden:0},{Hidden:0},{Hidden:1}]};
+  XLSX.writeFile(wb,nazwaPlikuPl("xlsx"));
+};
+document.getElementById("bXml").onclick=()=>{
+  liczHarmonogram();const nr=numery(),x=s=>esc(String(s));
+  let t="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Project xmlns=\"http://schemas.microsoft.com/project\">\n<Name>"+x(PROJEKT)+"</Name><Title>Plan realizacji projektu "+ZESPOL+"</Title><ScheduleFromStart>1</ScheduleFromStart>\n<Tasks>\n";
+  W.forEach((w,i)=>{const sum=maDzieci(i);t+="<Task><UID>"+w.id+"</UID><ID>"+(i+1)+"</ID><Name>"+x(w.naz||"(bez nazwy)")+"</Name><WBS>"+nr[w.id]+"</WBS><OutlineNumber>"+nr[w.id]+"</OutlineNumber><OutlineLevel>"+w.poz+"</OutlineLevel>";
+    if(w.od)t+="<Start>"+w.od+"T08:00:00</Start><Finish>"+(w.do||w.od)+"T"+(w.km?"08":"16")+":00:00</Finish><Duration>PT"+(w.km?0:ileRob(w.od,w.do)*8)+"H0M0S</Duration>";
+    t+="<Milestone>"+(w.km?1:0)+"</Milestone><Summary>"+(sum?1:0)+"</Summary>"+(w.pop.length?"":"");
+    for(const p of w.pop)t+="<PredecessorLink><PredecessorUID>"+p.id+"</PredecessorUID><Type>1</Type><LinkLag>"+(p.lag*4800)+"</LinkLag><LagFormat>7</LagFormat></PredecessorLink>";
+    t+="<Notes>"+x(["R","A","C","I"].filter(r=>w.raci[r]).map(r=>r+": "+w.raci[r]).join(" | "))+"</Notes></Task>\n";});
+  t+="</Tasks>\n<Resources>\n";OSOBY.forEach((o,j)=>t+="<Resource><UID>"+(j+1)+"</UID><ID>"+(j+1)+"</ID><Name>"+x(o.n)+"</Name><Initials>"+x(o.k)+"</Initials><Type>1</Type></Resource>\n");
+  t+="</Resources>\n<Assignments>\n";let a=1;W.forEach(w=>lista(w.raci.R).forEach(k=>{const j=OSOBY.findIndex(o=>o.k===k);if(j>=0)t+="<Assignment><UID>"+(a++)+"</UID><TaskUID>"+w.id+"</TaskUID><ResourceUID>"+(j+1)+"</ResourceUID></Assignment>\n";}));
+  t+="</Assignments>\n</Project>";pobierz(t,nazwaPlikuPl("xml"),"application/xml");
+};
+/* wczytywanie */
+const plik=document.getElementById("plik");
+document.getElementById("bWczyt").onclick=()=>{plik.value="";plik.click();};
+plik.onchange=async()=>{const f=plik.files[0];if(!f)return;const roz=f.name.split(".").pop().toLowerCase();let stan=null,raport=[];
+  try{
+    if(roz==="json")stan=JSON.parse(await f.text());
+    else if(roz==="xlsx"){if(typeof XLSX==="undefined")throw new Error("Brak modułu Excela.");const wb=XLSX.read(await f.arrayBuffer());const sh=wb.Sheets["_dane"];if(!sh)throw new Error("To nie jest plik zapisany z planu (brak danych technicznych).");
+      const rows=XLSX.utils.sheet_to_json(sh,{header:1}).slice(1).map(r=>r[0]||"");stan=JSON.parse(rows.join(""));
+      // zmiany wprowadzone w Excelu: nazwy, daty, RACI
+      const plan=XLSX.utils.sheet_to_json(wb.Sheets["Plan realizacji"],{header:1,raw:false}).slice(1);
+      if(plan.length!==stan.W.length)raport.push("Liczba wierszy w arkuszu różni się od zapisanej ("+plan.length+" zamiast "+stan.W.length+"). Wczytano plan z danych technicznych, bez zmian z arkusza.");
+      else plan.forEach((r,j)=>{const w=stan.W[j];if(!w)return;const naz=String(r[1]||"").trim();if(naz&&naz!==w.naz)w.naz=naz;
+        if(!w.pop.length&&!w.km&&w.poz===3){const od=zPl(r[3]),dk=zPl(r[5]);if(r[3]&&!od)raport.push("Wiersz "+r[0]+": nieczytelna data początku „"+r[3]+"”.");else if(od)w.od=od;if(r[5]&&!dk)raport.push("Wiersz "+r[0]+": nieczytelna data końca „"+r[5]+"”.");else if(dk)w.do=dk;}
+        w.raci.R=String(r[7]||"");if(w.poz===2&&!w.km){w.raci.A=String(r[8]||"");w.raci.C=String(r[9]||"");w.raci.I=String(r[10]||"");}});}
+    else if(roz==="xml"){const doc=new DOMParser().parseFromString(await f.text(),"application/xml"),q=(e,s)=>{const n=e.getElementsByTagName(s)[0];return n?n.textContent:"";};
+      const os=[...doc.getElementsByTagName("Resource")].map(r=>({uid:q(r,"UID"),k:q(r,"Initials")||q(r,"Name").split(" ").map(x=>x[0]).join("").toUpperCase(),n:q(r,"Name")})).filter(o=>o.n);
+      const przyp={};[...doc.getElementsByTagName("Assignment")].forEach(a=>{const o=os.find(o=>o.uid===q(a,"ResourceUID"));if(o)(przyp[q(a,"TaskUID")]=przyp[q(a,"TaskUID")]||[]).push(o.k);});
+      const zad=[...doc.getElementsByTagName("Task")].filter(t=>+q(t,"OutlineLevel")>0);
+      stan={zespol:ZESPOL,OSOBY:os.map(o=>({k:o.k,n:o.n})),W:zad.map(t=>{const uid=+q(t,"UID");return{id:uid,poz:Math.min(3,Math.max(1,+q(t,"OutlineLevel"))),naz:q(t,"Name"),km:q(t,"Milestone")==="1"?"KM":undefined,od:q(t,"Start").slice(0,10),do:q(t,"Finish").slice(0,10),dur:0,popBad:null,
+        pop:[...t.getElementsByTagName("PredecessorLink")].map(l=>({id:+q(l,"PredecessorUID"),lag:Math.round((+q(l,"LinkLag")||0)/4800)})),raci:{R:(przyp[uid]||[]).join(", "),A:"",C:"",I:""}};})};
+      stan.W.forEach(w=>{if(w.od&&w.do)w.dur=ileRob(w.od,w.do);if(!w.pop.length)return;});
+      stan.nid=Math.max(0,...stan.W.map(w=>w.id))+1;raport.push("Z pliku MS Project przeniesiono strukturę, daty, poprzedniki i osoby wykonujące (R). Litery A, C, I trzeba uzupełnić w planie.");}
+    else throw new Error("Nieobsługiwany rodzaj pliku. Wybierz plik .xlsx, .json lub .xml zapisany z planu.");
+  }catch(err){alert("Nie udało się wczytać pliku.\n\n"+err.message);return;}
+  if(!stan||!Array.isArray(stan.W)){alert("Plik nie zawiera planu realizacji projektu.");return;}
+  if(stan.zespol&&stan.zespol!==ZESPOL&&!confirm("Ten plik pochodzi z planu zespołu "+stan.zespol+", a otwarty jest plan zespołu "+ZESPOL+". Wczytać mimo to?"))return;
+  const opis="Plik: "+f.name+(stan.zapisano?"\nZapisany: "+new Date(stan.zapisano).toLocaleString("pl-PL"):"")+"\nWierszy w pliku: "+stan.W.length+" (obecnie w planie: "+W.length+")"+(raport.length?"\n\nUwagi:\n• "+raport.join("\n• "):"")+"\n\nObecny plan zostanie zastąpiony zawartością pliku. Na stronie Akademii obecna wersja zostanie wcześniej zapisana, więc wczytanie da się cofnąć.\n\nWczytać?";
+  if(!confirm(opis))return;
+  W=stan.W.map(w=>Object.assign({popBad:null,raci:{R:"",A:"",C:"",I:""},pop:[]},w));OSOBY=stan.OSOBY||OSOBY;nid=stan.nid||Math.max(0,...W.map(w=>w.id))+1;wyb=-1;zwiniete=new Set();rysuj();
+};
+
+window.addEventListener("resize",()=>{if(!LW)ustawPodzial();dopasuj();});
+/* ===== strona Akademii: dane zespołu, zapis, odczyt ===== */
+let DOC_ID="",bazaW=0,ostatni="",gotowy=false,tz=null,TYLKO=false;
+const zapisEl=document.getElementById("zapis");
+function stanZapisu(t,kl){zapisEl.className="zapis "+(kl||"");zapisEl.innerHTML="<i></i>"+t;}
+function inicjaly(imie){return imie.split(/\s+/).filter(Boolean).map(x=>x[0]).join("").slice(0,3).toUpperCase();}
+function osobyZespolu(z){const e=PROGRAM.zespoly[z],o=[];e.czlonkowie.forEach(c=>o.push({k:inicjaly(c.imie),n:c.imie+(c.imie===e.lider?" (kierownik projektu)":"")}));
+  if(e.sponsor&&!o.some(x=>x.n.startsWith(e.sponsor)))o.push({k:inicjaly(e.sponsor),n:e.sponsor+" (sponsor)"});
+  const u={};return o.filter(x=>u[x.k]?false:(u[x.k]=1));}
+function kartaNaPlan(et){const M={"Uruchomienie":"e1","Diagnoza":"e2","Koncepcja rozwiązania":"e3","Przygotowanie wdrożenia":"e4","Wdrożenie":"e5"},K={};
+  for(const [n,id] of Object.entries(M))K[n]=((et||{})[id]||[]).map(x=>String(x.t||"").trim()).filter(Boolean);return K;}
+function planujZapis(){if(!gotowy||TYLKO)return;const js=JSON.stringify(stanPlanu(true));if(js===ostatni)return;stanZapisu("Zapisywanie…","trwa");clearTimeout(tz);tz=setTimeout(()=>zapiszTeraz(js),1500);}
+async function zapiszTeraz(js){
+  try{const r=await DANE.zapiszPole(DOC_ID,"plan",js,bazaW,ja().imie);
+    if(r.konflikt){bazaW=r.konflikt.w||0;wczytajStan(JSON.parse(r.konflikt.v));stanZapisu("Plan zmienił ktoś inny: wczytano jego wersję","blad");return;}
+    bazaW=r.ok.w;ostatni=js;stanZapisu("Dane zapisane");}
+  catch(e){console.warn(e);stanZapisu("Nie udało się zapisać — sprawdź połączenie","blad");}}
+function wczytajStan(st){W=st.W.map(w=>Object.assign({popBad:null,raci:{R:"",A:"",C:"",I:""},pop:[]},w));OSOBY=st.OSOBY||OSOBY;nid=st.nid||Math.max(0,...W.map(w=>w.id))+1;ostatni=JSON.stringify(stanPlanu(true));rysuj();}
+(async function(){
+  if(!APM.wymagajLogowania())return;
+  const INF=document.createElement("div");INF.className="info";INF.textContent="Wczytywanie planu…";document.body.appendChild(INF);
+  try{ if(!PODGLAD||DEMO_DANE) await APM.init(); }catch(e){}
+  const q=new URLSearchParams(location.search),JA=ja();
+  ZESPOL=(JA.rola==="uczestnik"||JA.rola==="test")&&JA.zespol?JA.zespol:(q.get("z")||JA.zespol||"");
+  if(!ZESPOL||!PROGRAM.zespoly[ZESPOL]){INF.innerHTML="Plan realizacji należy do zespołu. Otwórz go z Narzędziownika"+(JA.rola==="uczestnik"?" (Twój kod nie jest przypisany do zespołu).":" albo dodaj do adresu ?z=P1, ?z=P2 lub ?z=P3.");return;}
+  TYLKO=DEMO_DANE||!(JA.rola==="uczestnik"||JA.rola==="test")||(JA.rola==="test"&&!JA.zespol);if(PODGLAD&&!DEMO_DANE)TYLKO=!(JA.rola==="uczestnik"||JA.rola==="test");
+  document.body.classList.toggle("ro",TYLKO);
+  PROJEKT=PROGRAM.zespoly[ZESPOL].projekt;document.getElementById("tytul").textContent="Plan realizacji projektu · "+ZESPOL;
+  document.querySelector(".tyt").insertAdjacentHTML("afterbegin","<a class='wroc' href='projekt.html"+(PODGLAD?"?podglad=1":"")+"'>← Narzędziownik</a><br>");
+  if(q.get("t")==="T03"){document.body.classList.remove("vplan");document.getElementById("bPlan").classList.remove("wl");}
+  DOC_ID=ZESPOL+"_T04";
+  let D=null;try{D=await DANE.czytaj(DOC_ID);}catch(e){INF.textContent="Nie udało się wczytać planu. Sprawdź połączenie i odśwież stronę.";return;}
+  const p=D&&D.pola&&D.pola.plan;
+  if(p&&p.v){bazaW=p.w||0;try{wczytajStan(JSON.parse(p.v));}catch(e){INF.textContent="Zapisany plan jest uszkodzony. Wczytaj kopię z pliku.";return;}}
+  else{OSOBY=osobyZespolu(ZESPOL);let K={};try{const k=await DANE.czytaj(ZESPOL+"_T01");K=kartaNaPlan(k.pola.etapy&&k.pola.etapy.v);}catch(e){}
+    KARTA=K;startowa();ostatni="";}
+  INF.remove();gotowy=true;rysuj();ustawPodzial();rysuj();
+  P.scrollLeft=Math.max(0,dni(OD,DZIS)*PX-120);
+  stanZapisu(TYLKO?(p&&p.v?"Tylko do odczytu":"Tylko do odczytu · zespół nie zapisał jeszcze planu, widać dane z karty projektu"):"Dane zapisane",TYLKO?"trwa":"");
+  if(!TYLKO)planujZapis();
+  DANE.otworz(DOC_ID,d=>{const q2=d&&d.pola&&d.pola.plan;if(!q2||!q2.v||(q2.w||0)<=bazaW||tz&&zapisEl.classList.contains("trwa"))return;bazaW=q2.w;try{wczytajStan(JSON.parse(q2.v));stanZapisu("Wczytano zmiany innej osoby");}catch(e){}});
+})();
+</script>
+</body>
+</html>
