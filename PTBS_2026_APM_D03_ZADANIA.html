@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>D02 Zadania — Plan realizacji projektu — Akademia Zarządzania Projektami PTBS</title>
+<title>D03 Zadania — Plan realizacji projektu — Akademia Zarządzania Projektami PTBS</title>
 <script>(function(){ if(location.protocol.indexOf("http")===0){ var k=null; try{k=localStorage.getItem("apm_kod");}catch(e){} if(!k) location.replace("index.html"); } })();</script>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -65,7 +65,7 @@ table.pl td.c{text-align:center}
 <div class="str">
   <!-- lista zadań -->
   <div id="lista">
-    <span class="znak">D02 · Zadania</span>
+    <span class="znak">D03 · Zadania</span>
     <h1>Plan realizacji projektu</h1>
     <p class="pod">Przykład: projekt usprawnienia obsługi zgłoszeń awarii od najemców.</p>
     <div class="kaf" data-z="z1"><div class="nr">Z01</div><div><b>Etap, produkt czy zadanie?</b><span>Rozpoznaj elementy podziału pracy (WBS).</span></div><div class="st" id="st-z1"></div></div>
@@ -120,7 +120,7 @@ table.pl td.c{text-align:center}
   <div class="zad" id="w1">
     <span class="znak">W1 · Warsztat</span><h1>Plan realizacji Waszego projektu</h1>
     <div class="opis"><p>Pisze jedna osoba z zespołu: loguje się swoim kodem, otwiera <b>Narzędziownik</b>, a w nim <b>Plan realizacji projektu</b>. Pozostali patrzą na ten sam ekran. Odhaczajcie kolejne kroki: ta strona zapamiętuje, na którym kroku jest zespół.</p>
-    <p><a class="lnk" href="planer.html?t=T04" target="_blank" rel="noopener">Otwórz Plan realizacji projektu w nowej karcie</a> · <a class="lnk" href="projekt.html#D02" target="_blank" rel="noopener">Narzędziownik</a></p></div>
+    <p><a class="lnk" href="planer.html?t=T04" target="_blank" rel="noopener">Otwórz Plan realizacji projektu w nowej karcie</a> · <a class="lnk" href="projekt.html#D03" target="_blank" rel="noopener">Narzędziownik</a></p></div>
     <h2 class="h2">Krok 1. Co już jest w planie?</h2>
     <div id="w1lk"></div>
     <h2 class="h2">Krok 2. Instrukcja pracy</h2>
@@ -182,14 +182,14 @@ const Z={
 let akt=null;const stan={};
 const W1LK=["etapy projektu","działania z Waszej karty przypisane do etapów","KM1–KM4 na końcu etapów","osoby z zespołu i sponsor w słowniku osób"];
 const W1KR=["Przejrzyjcie działania przeniesione z karty i usuńcie powtórzenia.","W etapie Diagnoza nazwijcie produkty (rzeczowniki) i przenieście działania pod produkty, zmieniając ich poziom.","Dopiszcie zadania niemerytoryczne z listy typowych zadań: opinie, akceptacje, uchwały, zakupy, dostęp do danych.","Dopiszcie w słowniku osoby spoza zespołu, które coś wykonują albo opiniują.","Wpiszcie pełne RACI przy produktach i osobę wykonującą (R) przy każdym zadaniu diagnozy.","Przeliczcie czas pracy na czas trwania, wpiszcie dni i poprzedniki, sprawdźcie termin KM1.","W dalszych etapach wpiszcie produkty z ramowym terminem.","Usuńcie czerwone pola, tak żeby licznik „Do sprawdzenia” zniknął.","Zapiszcie kopię planu w Excelu (przycisk Excel)."];
-let W1S={lk:{},kr:{}};try{W1S=JSON.parse(localStorage.getItem("apm_d02_w1")||'{"lk":{},"kr":{}}');}catch(e){}
-function zapiszW1(){try{localStorage.setItem("apm_d02_w1",JSON.stringify(W1S));}catch(e){}const n=Object.values(W1S.kr).filter(Boolean).length;document.getElementById("st-w1").textContent=n?"postęp · "+n+"/"+W1KR.length:"";const p=document.getElementById("w1p");if(p)p.textContent="Zrobione kroki: "+n+" z "+W1KR.length+".";}
+let W1S={lk:{},kr:{}};try{W1S=JSON.parse(localStorage.getItem("apm_d03_w1")||'{"lk":{},"kr":{}}');}catch(e){}
+function zapiszW1(){try{localStorage.setItem("apm_d03_w1",JSON.stringify(W1S));}catch(e){}const n=Object.values(W1S.kr).filter(Boolean).length;document.getElementById("st-w1").textContent=n?"postęp · "+n+"/"+W1KR.length:"";const p=document.getElementById("w1p");if(p)p.textContent="Zrobione kroki: "+n+" z "+W1KR.length+".";}
 function rysujW1(){
   document.getElementById("w1lk").innerHTML=W1LK.map((t,i)=>"<div class='pyt'><div class='t'>"+(i+1)+". "+t+"</div><div class='opc'>"+["jest","brakuje"].map(o=>"<label class='"+(W1S.lk[i]===o?"zaz":"")+"'><input type='radio' name='lk"+i+"' value='"+o+"' data-i='"+i+"'"+(W1S.lk[i]===o?" checked":"")+">"+o+"</label>").join("")+"</div></div>").join("")+"<div class='opis' style='font-size:14px'>Gdy czegoś brakuje, zgłoście to prowadzącemu, zanim zaczniecie pracę.</div>";
   document.getElementById("w1kr").innerHTML=W1KR.map((t,i)=>"<label class='krok"+(W1S.kr[i]?" zr":"")+"'><input type='checkbox' data-k='"+i+"'"+(W1S.kr[i]?" checked":"")+"><span><b>"+(i+1)+".</b> "+t+"</span></label>").join("")+"<div class='postep' id='w1p'></div>";
   zapiszW1();}
 document.addEventListener("change",e=>{const t=e.target;if(t.closest("#w1lk")){W1S.lk[t.dataset.i]=t.value;rysujW1();}if(t.closest("#w1kr")){W1S.kr[t.dataset.k]=t.checked;rysujW1();}});
-function zapiszSt(){try{localStorage.setItem("apm_d02_st",JSON.stringify(stan));}catch(e){}}
+function zapiszSt(){try{localStorage.setItem("apm_d03_st",JSON.stringify(stan));}catch(e){}}
 function pokaz(z){
   akt=z;document.getElementById("lista").style.display="none";
   if(z==="w1"){document.querySelectorAll(".zad").forEach(e=>e.classList.remove("ot","sprawdzone"));document.getElementById("w1").classList.add("ot");rysujW1();
@@ -223,7 +223,7 @@ function gantt(){ // wykres po sprawdzeniu
   document.getElementById("gsvg").innerHTML=s;
 }
 document.querySelectorAll(".kaf").forEach(k=>k.onclick=()=>pokaz(k.dataset.z));
-try{Object.assign(stan,JSON.parse(localStorage.getItem("apm_d02_st")||"{}"));for(const k in stan){const e=document.getElementById("st-"+k);if(e)e.textContent="wykonane · "+stan[k];}}catch(e){}
+try{Object.assign(stan,JSON.parse(localStorage.getItem("apm_d03_st")||"{}"));for(const k in stan){const e=document.getElementById("st-"+k);if(e)e.textContent="wykonane · "+stan[k];}}catch(e){}
 zapiszW1();
 {const h=location.hash.slice(1).toLowerCase();if(["z1","z2","z3","z4","w1"].includes(h)||["z01","z02","z03","z04"].includes(h))pokaz(h.length===3?"z"+h.slice(2):h);}
 document.getElementById("bSpr").onclick=sprawdz;

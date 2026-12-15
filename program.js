@@ -204,13 +204,13 @@ const PROGRAM = {
   "T03": {
    "n": "Macierz odpowiedzialności",
    "o": "Kto wykonuje, kto zatwierdza, kogo się konsultuje i kogo informuje przy każdym zadaniu.",
-   "od": "D02",
+   "od": "D03",
    "ik": "macierz"
   },
   "T04": {
    "n": "Plan projektu",
    "o": "Podział prac (WBS), harmonogram, kamienie milowe, zasoby, budżet, zaangażowanie pracowników.",
-   "od": "D02",
+   "od": "D03",
    "ik": "termin"
   },
   "T05": {
