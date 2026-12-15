@@ -112,6 +112,8 @@ body.rozmiar,body.rozmiar *,body.dziel,body.dziel *{user-select:none}
 body.ro .obszar textarea,body.ro .obszar input{pointer-events:none}
 body.ro #bWczyt,body.ro .lacz{display:none!important}
 .info{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#F5F5F7;z-index:50;font:600 16px var(--font);color:var(--g);text-align:center;padding:20px}
+.podglad{background:#FFF7DD;border:2px solid var(--m);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.podglad select{font:600 13px var(--font);padding:5px 8px;border:2px solid var(--ramka);border-radius:8px}
 /* T2: zaznaczenie komórek RACI */
 td.raci.zr{box-shadow:inset 0 0 0 2px var(--m);background:#FFF8E1}
 /* T4: poprzednik wstawiony przez program */
@@ -429,7 +431,7 @@ L.addEventListener("scroll",()=>{if(Math.abs(P.scrollTop-L.scrollTop)>1)P.scroll
 P.addEventListener("scroll",()=>{if(Math.abs(L.scrollTop-P.scrollTop)>1)L.scrollTop=P.scrollTop;});
 /* dzielnik */
 const DZ=document.getElementById("dziel");
-function ustawPodzial(){L.style.width=(LW||Math.min(TL.getBoundingClientRect().width+2,innerWidth*0.62))+"px";}
+function ustawPodzial(){const pelna=TL.getBoundingClientRect().width+2;L.style.width=(LW?Math.min(LW,pelna):Math.min(pelna,Math.max(320,innerWidth-340)))+"px";}
 DZ.addEventListener("mousedown",e=>{e.preventDefault();const x0=e.clientX,w0=L.getBoundingClientRect().width;document.body.classList.add("dziel");
   const mv=ev=>{LW=Math.max(200,Math.min(innerWidth-160,w0+ev.clientX-x0));L.style.width=LW+"px";strzalki();};
   const up=()=>{document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);document.body.classList.remove("dziel");zapiszSzer();ramka();};
@@ -636,7 +638,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Delete"&&selStrz&&!e.target.
 /* ===== widoki ===== */
 const bPlan=document.getElementById("bPlan"),bMac=document.getElementById("bMac");
 function widok(kl,inny){document.body.classList.toggle(kl);if(!document.body.classList.contains("vplan")&&!document.body.classList.contains("vmac"))document.body.classList.add(inny);
-  bPlan.classList.toggle("wl",document.body.classList.contains("vplan"));bMac.classList.toggle("wl",document.body.classList.contains("vmac"));if(!LW)ustawPodzial();dopasuj();}
+  bPlan.classList.toggle("wl",document.body.classList.contains("vplan"));bMac.classList.toggle("wl",document.body.classList.contains("vmac"));LW=0;zapiszSzer();ustawPodzial();dopasuj();if(typeof strzalki==="function")strzalki();}
 bPlan.onclick=()=>widok("vplan","vmac");bMac.onclick=()=>widok("vmac","vplan");
 
 /* ===== słownik osób ===== */
@@ -717,7 +719,7 @@ plik.onchange=async()=>{const f=plik.files[0];if(!f)return;const roz=f.name.spli
 
 window.addEventListener("resize",()=>{if(!LW)ustawPodzial();dopasuj();});
 /* ===== strona Akademii: dane zespołu, zapis, odczyt ===== */
-let DOC_ID="",bazaW=0,ostatni="",gotowy=false,tz=null,TYLKO=false;
+let DOC_ID="",bazaW=0,ostatni="",gotowy=false,tz=null,TYLKO=false,BEZ_ZAPISU=false;
 const zapisEl=document.getElementById("zapis");
 function stanZapisu(t,kl){zapisEl.className="zapis "+(kl||"");zapisEl.innerHTML="<i></i>"+t;}
 function inicjaly(imie){return imie.split(/\s+/).filter(Boolean).map(x=>x[0]).join("").slice(0,3).toUpperCase();}
@@ -726,7 +728,7 @@ function osobyZespolu(z){const e=PROGRAM.zespoly[z],o=[];e.czlonkowie.forEach(c=
   const u={};return o.filter(x=>u[x.k]?false:(u[x.k]=1));}
 function kartaNaPlan(et){const M={"Uruchomienie":"e1","Diagnoza":"e2","Koncepcja rozwiązania":"e3","Przygotowanie wdrożenia":"e4","Wdrożenie":"e5"},K={};
   for(const [n,id] of Object.entries(M))K[n]=((et||{})[id]||[]).flatMap(x=>String(x.t||"").split(/\r?\n/)).map(t=>t.replace(/^\s*(?:[-–—•*]|\d+[.)])\s*/,"").replace(/[;,.\s]+$/,"").trim()).filter(Boolean).map(t=>t[0].toUpperCase()+t.slice(1));return K;}
-function planujZapis(){if(!gotowy||TYLKO)return;const js=JSON.stringify(stanPlanu(true));if(js===ostatni)return;stanZapisu("Zapisywanie…","trwa");clearTimeout(tz);tz=setTimeout(()=>zapiszTeraz(js),2500);}
+function planujZapis(){if(!gotowy||TYLKO||BEZ_ZAPISU)return;const js=JSON.stringify(stanPlanu(true));if(js===ostatni)return;stanZapisu("Zapisywanie…","trwa");clearTimeout(tz);tz=setTimeout(()=>zapiszTeraz(js),2500);}
 async function zapiszTeraz(js){
   try{const r=await DANE.zapiszPole(DOC_ID,"plan",js,bazaW,ja().imie);
     if(r.konflikt){bazaW=r.konflikt.w||0;wczytajStan(JSON.parse(r.konflikt.v));stanZapisu("Plan zmienił ktoś inny: wczytano jego wersję","blad");return;}
@@ -735,12 +737,14 @@ async function zapiszTeraz(js){
 function wczytajStan(st){W=st.W.map(w=>Object.assign({popBad:null,raci:{R:"",A:"",C:"",I:""},pop:[]},w));OSOBY=st.OSOBY||OSOBY;nid=st.nid||Math.max(0,...W.map(w=>w.id))+1;ostatni=JSON.stringify(stanPlanu(true));rysuj();}
 (async function(){
   if(!APM.wymagajLogowania())return;
+  const PG=document.createElement("div");PG.id="podglad";PG.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:60";document.body.appendChild(PG);
+  if(PODGLAD)panelPodgladu(PG,o=>"t="+(new URLSearchParams(location.search).get("t")||"T04")+(o.zespol?"":"&z="+(new URLSearchParams(location.search).get("z")||"P1"))+"&podglad=1");
   const INF=document.createElement("div");INF.className="info";INF.textContent="Wczytywanie planu…";document.body.appendChild(INF);
   try{ if(!PODGLAD||DEMO_DANE) await APM.init(); }catch(e){}
   const q=new URLSearchParams(location.search),JA=ja();
   ZESPOL=(JA.rola==="uczestnik"||JA.rola==="test")&&JA.zespol?JA.zespol:(q.get("z")||JA.zespol||"");
   if(!ZESPOL||!PROGRAM.zespoly[ZESPOL]){INF.innerHTML="Plan realizacji należy do zespołu. Otwórz go z Narzędziownika"+(JA.rola==="uczestnik"?" (Twój kod nie jest przypisany do zespołu).":" albo dodaj do adresu ?z=P1, ?z=P2 lub ?z=P3.");return;}
-  TYLKO=DEMO_DANE||!(JA.rola==="uczestnik"||JA.rola==="test")||(JA.rola==="test"&&!JA.zespol);if(PODGLAD&&!DEMO_DANE)TYLKO=!(JA.rola==="uczestnik"||JA.rola==="test");
+  TYLKO=!(JA.rola==="uczestnik"||JA.rola==="test")||!JA.zespol;BEZ_ZAPISU=DEMO_DANE&&!TYLKO;
   document.body.classList.toggle("ro",TYLKO);
   PROJEKT=PROGRAM.zespoly[ZESPOL].projekt;document.getElementById("tytul").textContent="Plan realizacji projektu · "+ZESPOL;
   document.querySelector(".tyt").insertAdjacentHTML("afterbegin","<a class='wroc' href='projekt.html"+(PODGLAD?"?podglad=1":"")+"'>← Narzędziownik</a><br>");
@@ -753,7 +757,7 @@ function wczytajStan(st){W=st.W.map(w=>Object.assign({popBad:null,raci:{R:"",A:"
     KARTA=K;startowa();ostatni="";}
   INF.remove();gotowy=true;rysuj();ustawPodzial();rysuj();
   P.scrollLeft=Math.max(0,dni(OD,DZIS)*PX-120);
-  stanZapisu(TYLKO?(p&&p.v?"Tylko do odczytu":"Tylko do odczytu · zespół nie zapisał jeszcze planu, widać dane z karty projektu"):"Dane zapisane",TYLKO?"trwa":"");
+  stanZapisu(TYLKO?(p&&p.v?"Tylko do odczytu":"Tylko do odczytu · zespół nie zapisał jeszcze planu, widać dane z karty projektu"):BEZ_ZAPISU?"Podgląd kodem testowym: możesz edytować, zmiany nie zapisują się w bazie":"Dane zapisane",TYLKO||BEZ_ZAPISU?"trwa":"");
   if(!TYLKO)planujZapis();
   DANE.otworz(DOC_ID,d=>{const q2=d&&d.pola&&d.pola.plan;if(!q2||!q2.v||(q2.w||0)<=bazaW||tz&&zapisEl.classList.contains("trwa"))return;bazaW=q2.w;try{wczytajStan(JSON.parse(q2.v));stanZapisu("Wczytano zmiany innej osoby");}catch(e){}});
 })();
