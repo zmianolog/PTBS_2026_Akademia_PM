@@ -60,8 +60,8 @@ const PROGRAM = {
     "T02",
     "T04"
    ],
-   "przed": "Przekaż plan realizacji projektu i plan diagnozy.",
-   "po": "Plan diagnozy zatwierdzony, stały termin spotkań zespołu, notatki z ustaleniami, rozpoczęte zbieranie danych o stanie obecnym oraz zasoby, budżet i rejestr ryzyk przedstawione sponsorowi."
+   "przed": "Przekaż plan realizacji projektu.",
+   "po": "Stały termin spotkań zespołu, notatki z ustaleniami, rozpoczęte zbieranie danych o stanie obecnym oraz zasoby, budżet i rejestr ryzyk przedstawione sponsorowi."
   },
   {
    "kod": "D05",
