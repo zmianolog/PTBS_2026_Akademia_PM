@@ -411,13 +411,14 @@ function strzalki(){
   if(!document.body.classList.contains("vplan"))return;
   const r0=P.getBoundingClientRect(),TT=TG.getBoundingClientRect();svg.setAttribute("width",TT.width);svg.setAttribute("height",TT.height);
   let s="<defs><marker id='gr' markerUnits='userSpaceOnUse' markerWidth='7' markerHeight='7' refX='6.5' refY='3.5' orient='auto'><path d='M0,0 L7,3.5 L0,7 z' fill='#4F6E8C'/></marker></defs>";
-  const poz=id=>{const el=TG.querySelector("[data-b='"+id+"']");if(!el)return null;const b=el.getBoundingClientRect(),km=el.classList.contains("km"),h=km?8:b.height;return{x1:b.left-r0.left+P.scrollLeft,x2:b.right-r0.left+P.scrollLeft,y:b.top+b.height/2-r0.top+P.scrollTop,h};};
+  const poz=id=>{const el=TG.querySelector("[data-b='"+id+"']");if(!el)return null;const b=el.getBoundingClientRect(),km=el.classList.contains("km"),h=km?8:b.height;return{x1:b.left-r0.left+P.scrollLeft,x2:b.right-r0.left+P.scrollLeft,y:b.top+b.height/2-r0.top+P.scrollTop,h,km};};
   s+="<defs><marker id='grd' markerUnits='userSpaceOnUse' markerWidth='7' markerHeight='7' refX='6.5' refY='3.5' orient='auto'><path d='M0,0 L7,3.5 L0,7 z' fill='#1F4460'/></marker><marker id='grz' markerUnits='userSpaceOnUse' markerWidth='7' markerHeight='7' refX='6.5' refY='3.5' orient='auto'><path d='M0,0 L7,3.5 L0,7 z' fill='#E8B62C'/></marker></defs>";
   W.forEach(w=>w.pop.forEach(q=>{const a=poz(q.id),b=poz(w.id);if(!a||!b)return;const sx=a.x2,sy=a.y,ex=b.x1,ey=b.y;let d;
     if(ex-sx>=14){const mx=Math.round((sx+ex)/2)+.5;d="M"+sx+","+sy+" H"+mx+" V"+ey+" H"+(ex-1);}
-    else{/* wąski odstęp: pionowo w dół (w górę) do brzegu paska następnika */
-      const xv=Math.round(Math.min(Math.max(sx+6,ex+8),b.x2-3))+.5,dol=ey>sy,ty=ey+(dol?-b.h/2:b.h/2)+(dol?-1:1);
-      if(xv>=sx)d="M"+sx+","+sy+" H"+xv+" V"+ty;else d="M"+xv+","+(sy+(dol?a.h/2:-a.h/2))+" V"+ty;}
+    else{/* wąski odstęp: pion tuż przed początkiem następnika, wejście poziome w lewy brzeg */
+      const dol=ey>sy;
+      if(b.km){const cx=Math.round((b.x1+b.x2)/2)+.5;d="M"+sx+","+sy+" H"+cx+" V"+(ey+(dol?-b.h-1:b.h+1));}
+      else{const xv=Math.round(Math.max(a.x1+3,ex-8))+.5;d="M"+xv+","+(sy+(dol?a.h/2:-a.h/2))+" V"+ey+" H"+(ex-1);}}
     const wiele=w.pop.length>1,dec=wiele&&w.dec===q.id,zz=selStrz&&selStrz.t===w.id&&selStrz.p===q.id;
     s+="<path class='lin"+(wiele?(dec?" dec":" zw"):"")+(zz?" zazn":"")+"' d='"+d+"' stroke='#4F6E8C' stroke-width='1.2' fill='none' marker-end='url(#"+(zz?"grz":dec?"grd":"gr")+")'/>";
     s+="<path class='hit' d='"+d+"' data-t='"+w.id+"' data-p='"+q.id+"'><title>"+"Połączenie: "+(numery()[q.id])+" → "+(numery()[w.id])+". Kliknij, aby zaznaczyć; Delete usuwa.</title></path>";}));
