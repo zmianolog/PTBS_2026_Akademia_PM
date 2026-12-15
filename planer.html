@@ -82,6 +82,7 @@ td.gantt{position:relative;padding:0}
 .bar.sum{top:9px;height:6px;background:var(--g2);border-radius:0}
 .bar.sum::before,.bar.sum::after{content:"";position:absolute;top:6px;border:4px solid transparent;border-top-color:var(--g2)}
 .bar.sum::before{left:0;border-left-color:var(--g2)}.bar.sum::after{right:0;border-right-color:var(--g2)}
+.bar.zap{background:repeating-linear-gradient(135deg,#F3D27A 0 4px,#FFF6DC 4px 8px);border:1px dashed #B88A10;top:7px;height:12px}
 .bar.ram{background:repeating-linear-gradient(135deg,#8FB1CF 0 5px,#D5E3EF 5px 10px);border:1px dashed #4F86B8;top:7px;height:12px}
 tr.zak .bar{background:#A9B6C1}tr.zak .bar.sum::before,tr.zak .bar.sum::after{border-top-color:#A9B6C1}
 .wk{position:absolute;top:0;bottom:0;border-left:1px solid #F0F2F4}
@@ -131,9 +132,9 @@ td.c-pop{position:relative} td.c-pop.auto:hover .pot{display:block}
 /* T6/T7: strzałki i łączenie */
 svg.strz path.hit{stroke:transparent;stroke-width:9;fill:none;pointer-events:stroke;cursor:pointer}
 svg.strz path.lin{fill:none}
-svg.strz path.lin.dec{stroke:var(--g);stroke-width:2}
+svg.strz path.lin.dec{stroke:var(--g);stroke-width:1.2}
 svg.strz path.lin.zw{stroke:#9AA6B1;stroke-width:1}
-svg.strz path.lin.zazn{stroke:var(--m)!important;stroke-width:3!important}
+svg.strz path.lin.zazn{stroke:var(--m)!important;stroke-width:2!important}
 .lacz{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--m);border:2px solid #fff;box-shadow:0 0 0 1px #B88A10;z-index:5;cursor:crosshair;display:none}
 .bar.cel,.km.cel{outline:2px solid var(--m);outline-offset:2px}
 .bar.puls,.km.puls{animation:pulsb .5s ease-in-out 3}
@@ -199,6 +200,7 @@ body:not(.vmac) .cm{display:none}
   <div data-a="nad">Wstaw wiersz powyżej <i>Insert</i></div>
   <div data-a="pod">Wstaw wiersz poniżej</div>
   <div data-a="km">Wstaw kamień milowy poniżej</div>
+  <div data-a="zapas">Wstaw jawny zapas poniżej</div>
   <hr>
   <div data-a="potw">Potwierdź poprzednika</div>
   <div data-a="rown">Równolegle z poprzednim</div>
@@ -261,6 +263,7 @@ function startowa(){
 /* ===== struktura ===== */
 const maDzieci=i=>i+1<W.length&&W[i+1].poz>W[i].poz;
 const blok=i=>{let k=i+1;while(k<W.length&&W[k].poz>W[i].poz)k++;return k;};
+const czyZapas=w=>!!w&&!w.km&&/^\s*zapas\b/i.test(w.naz||"");
 const typ=w=>w.km?"km":["","etap","produkt","dzialanie"][w.poz];
 const indeks=id=>W.findIndex(w=>w.id===id);
 function numery(){const c=[0,0,0],m={};W.forEach(w=>{c[w.poz-1]++;for(let k=w.poz;k<3;k++)c[k]=0;m[w.id]=c.slice(0,w.poz).join(".");});return m;}
@@ -306,7 +309,7 @@ function liczHarmonogram(){
     const t=typ(w);
     for(const r of ["R","A","C","I"]){const nz=lista(w.raci[r]).filter(x=>!OSOBY.some(o=>o.k===x));if(nz.length)blad(w.id,r,"Brak w słowniku osób: "+nz.join(", "));}
     if(t==="produkt"&&w.naz){const a=lista(w.raci.A);if(a.length!==1)blad(w.id,"A",a.length?"W kolumnie A może być tylko jedna osoba.":"Brak osoby odpowiedzialnej (A).");if(!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");}
-    if(t==="dzialanie"&&w.naz&&w.od&&!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");
+    if(t==="dzialanie"&&w.naz&&w.od&&!czyZapas(w)&&!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");
   });
   const nr=numery();W.forEach(w=>w.nast=[]);W.forEach(w=>w.pop.forEach(p=>{const x=W[indeks(p.id)];if(x)x.nast.push(nr[w.id]);}));
 }
@@ -383,7 +386,7 @@ function rysuj(){
       if(w.pop.length>1&&w.dec){const d=W[indeks(w.dec)],inni=w.pop.filter(p=>p.id!==w.dec&&w.kand[p.id]).map(p=>{const x=W[indeks(p.id)];return nr[p.id]+" ("+pl(x.do)+"), zapas "+Math.max(0,ileRob(w.kand[p.id],w.od)-1)+" dni";});
         nast+=" · czeka na: "+nr[w.dec]+" (kończy się najpóźniej, "+pl(d.do)+")"+(inni.length?" · pozostali poprzednicy: "+inni.join("; "):"");}
       if(w.km)g+="<div class='km' data-b='"+w.id+"' style='left:"+(x+PX)+"px' title='"+esc(w.naz)+nast+"'></div><span class='kmt' style='left:"+(x+PX+10)+"px'>"+w.km+" "+pl(w.od)+"</span>";
-      else g+="<div class='bar"+(sum&&w.wyl?" sum":"")+(w.ram?" ram":"")+"' data-b='"+w.id+"' style='left:"+x+"px;width:"+ww+"px' title='"+esc(w.naz)+": "+pl(w.od)+" – "+pl(w.do)+nast+"'></div>";}
+      else g+="<div class='bar"+(sum&&w.wyl?" sum":"")+(w.ram?" ram":"")+(czyZapas(w)?" zap":"")+"' data-b='"+w.id+"' style='left:"+x+"px;width:"+ww+"px' title='"+esc(w.naz)+": "+pl(w.od)+" – "+pl(w.do)+nast+"'></div>";}
     g+="</td></tr>";
   }
   TL.innerHTML=h+"</tbody>";TG.innerHTML=g+"</tbody>";
@@ -407,13 +410,16 @@ function strzalki(){
   const svg=document.getElementById("strz");svg.innerHTML="";
   if(!document.body.classList.contains("vplan"))return;
   const r0=P.getBoundingClientRect(),TT=TG.getBoundingClientRect();svg.setAttribute("width",TT.width);svg.setAttribute("height",TT.height);
-  let s="<defs><marker id='gr' markerWidth='6' markerHeight='6' refX='5' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 z' fill='#5A6873'/></marker></defs>";
-  const poz=id=>{const el=TG.querySelector("[data-b='"+id+"']");if(!el)return null;const b=el.getBoundingClientRect();return{x1:b.left-r0.left+P.scrollLeft,x2:b.right-r0.left+P.scrollLeft,y:b.top+b.height/2-r0.top+P.scrollTop};};
-  s+="<defs><marker id='grd' markerWidth='6' markerHeight='6' refX='5' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 z' fill='#1F4460'/></marker><marker id='grz' markerWidth='6' markerHeight='6' refX='5' refY='3' orient='auto'><path d='M0,0 L6,3 L0,6 z' fill='#E8B62C'/></marker></defs>";
+  let s="<defs><marker id='gr' markerUnits='userSpaceOnUse' markerWidth='7' markerHeight='7' refX='6.5' refY='3.5' orient='auto'><path d='M0,0 L7,3.5 L0,7 z' fill='#4F6E8C'/></marker></defs>";
+  const poz=id=>{const el=TG.querySelector("[data-b='"+id+"']");if(!el)return null;const b=el.getBoundingClientRect(),km=el.classList.contains("km"),h=km?8:b.height;return{x1:b.left-r0.left+P.scrollLeft,x2:b.right-r0.left+P.scrollLeft,y:b.top+b.height/2-r0.top+P.scrollTop,h};};
+  s+="<defs><marker id='grd' markerUnits='userSpaceOnUse' markerWidth='7' markerHeight='7' refX='6.5' refY='3.5' orient='auto'><path d='M0,0 L7,3.5 L0,7 z' fill='#1F4460'/></marker><marker id='grz' markerUnits='userSpaceOnUse' markerWidth='7' markerHeight='7' refX='6.5' refY='3.5' orient='auto'><path d='M0,0 L7,3.5 L0,7 z' fill='#E8B62C'/></marker></defs>";
   W.forEach(w=>w.pop.forEach(q=>{const a=poz(q.id),b=poz(w.id);if(!a||!b)return;const sx=a.x2,sy=a.y,ex=b.x1,ey=b.y;let d;
-    if(ex>=sx+14)d="M"+sx+","+sy+" H"+(sx+6)+" V"+ey+" H"+(ex-1);else{const my=sy+(ey>sy?13:-13);d="M"+sx+","+sy+" H"+(sx+6)+" V"+my+" H"+(ex-10)+" V"+ey+" H"+(ex-1);}
+    if(ex-sx>=14){const mx=Math.round((sx+ex)/2)+.5;d="M"+sx+","+sy+" H"+mx+" V"+ey+" H"+(ex-1);}
+    else{/* wąski odstęp: pionowo w dół (w górę) do brzegu paska następnika */
+      const xv=Math.round(Math.min(Math.max(sx+6,ex+8),b.x2-3))+.5,dol=ey>sy,ty=ey+(dol?-b.h/2:b.h/2)+(dol?-1:1);
+      if(xv>=sx)d="M"+sx+","+sy+" H"+xv+" V"+ty;else d="M"+xv+","+(sy+(dol?a.h/2:-a.h/2))+" V"+ty;}
     const wiele=w.pop.length>1,dec=wiele&&w.dec===q.id,zz=selStrz&&selStrz.t===w.id&&selStrz.p===q.id;
-    s+="<path class='lin"+(wiele?(dec?" dec":" zw"):"")+(zz?" zazn":"")+"' d='"+d+"' stroke='#5A6873' stroke-width='1' marker-end='url(#"+(zz?"grz":dec?"grd":"gr")+")'/>";
+    s+="<path class='lin"+(wiele?(dec?" dec":" zw"):"")+(zz?" zazn":"")+"' d='"+d+"' stroke='#4F6E8C' stroke-width='1.2' fill='none' marker-end='url(#"+(zz?"grz":dec?"grd":"gr")+")'/>";
     s+="<path class='hit' d='"+d+"' data-t='"+w.id+"' data-p='"+q.id+"'><title>"+"Połączenie: "+(numery()[q.id])+" → "+(numery()[w.id])+". Kliknij, aby zaznaczyć; Delete usuwa.</title></path>";}));
   svg.innerHTML=s;
 }
@@ -479,6 +485,7 @@ function akcja(a,i){
   if(a==="bezp"){if(!w.dur&&w.od&&w.do)w.dur=ileRob(w.od,w.do);w.pop=[];w.popBad=null;}
   if(a==="raciGora"){let j=i-1;while(j>=0&&typ(W[j])!==typ(w))j--;if(j<0){komunikat("Powyżej nie ma wiersza tego samego rodzaju.");return;}
     if(typ(w)==="produkt")w.raci=Object.assign({},W[j].raci);else if(typ(w)==="dzialanie")w.raci.R=W[j].raci.R;else{komunikat("Przy etapie i kamieniu milowym nie wpisuje się ról.");return;}}
+  if(a==="zapas"){const k=zwiniete.has(w.id)?blok(i):i+1;const z=nowy({poz:3,naz:"Zapas",dur:3,pop:[{id:w.id,lag:0}]});W.splice(k,0,z);nw=k;W.forEach(x=>{if(x!==z&&x.km)x.pop.forEach(p=>{if(p.id===w.id)p.id=z.id;});});komunikat("Dodano jawny zapas na 3 dni. Zmieńcie liczbę dni w kolumnie „Dni”.");}
   if(a==="km"){const k=zwiniete.has(w.id)?blok(i):i+1;W.splice(k,0,nowy({poz:Math.max(2,w.poz),km:"KM",pop:[{id:w.id,lag:0}]}));nw=k;}
   if(a==="wcPlus"&&w.poz<3&&i>0&&W[i-1].poz>=w.poz){const k=blok(i);for(let j=i;j<k;j++)W[j].poz=Math.min(3,W[j].poz+1);}
   if(a==="wcMinus"&&w.poz>1){const k=blok(i);for(let j=i;j<k;j++)W[j].poz--;}
