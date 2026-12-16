@@ -27,7 +27,7 @@ body{font-family:var(--font);color:var(--tekst);font-size:12.5px;display:flex;fl
 .uw{display:none;gap:6px;flex-wrap:wrap;margin-top:2px}
 .uw.ok{display:flex}
 .zn{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-.zn.cz{background:var(--czerwien);color:#fff}.zn.sz{background:#E3E8ED;color:var(--g2)}
+.zn.cz{background:var(--czerwien);color:#fff}.zn.zo{background:#E8B62C;color:#1F2A33}.zn.sz{background:#E3E8ED;color:var(--g2)}
 .tyt span#podtyt.ukr{display:none}
 /* podział ekranu */
 .obszar{flex:1 1 auto;display:flex;min-height:0}
@@ -67,6 +67,7 @@ td.dni .tx{text-align:center}
 td.wyl .tx{color:var(--g2);font-weight:600}
 td.blad{box-shadow:inset 0 0 0 2px var(--czerwien)}
 td.blad .k,td.blad .tx{color:var(--czerwien)}
+td.brk{box-shadow:inset 0 0 0 2px #E8B62C;background:#FFF8E1}
 .wci{display:flex;align-items:flex-start}
 .tri,.ikm{width:16px;flex:0 0 16px;text-align:center;user-select:none;padding-top:7px;font-size:10px}
 .tri{color:var(--g);cursor:pointer}.ikm{color:#C9971A;font-size:11px;padding-top:6px}
@@ -281,10 +282,12 @@ function domyslnyPoprz(i){
 function zalezy(a,b,odw=new Set()){if(a===b)return true;if(odw.has(a))return false;odw.add(a);const w=W[indeks(a)];return !!w&&w.pop.some(p=>zalezy(p.id,b,odw));}
 
 /* ===== harmonogram ===== */
-let BLEDY={};
+let BLEDY={},BRAKI={};
 const blad=(id,p,t)=>{(BLEDY[id]=BLEDY[id]||{})[p]=t;};
+/* brak ról RACI: tylko przypomnienie (żółte pole), nie błąd */
+const brak=(id,p,t)=>{(BRAKI[id]=BRAKI[id]||{})[p]=t;};
 function liczHarmonogram(){
-  BLEDY={};
+  BLEDY={};BRAKI={};
   const graf={};W.forEach(w=>graf[w.id]=w.pop.map(p=>p.id));
   const stan={},wCyklu=new Set();
   const dfs=(id,sc)=>{if(stan[id]===1){sc.slice(sc.indexOf(id)).forEach(x=>wCyklu.add(x));return;}if(stan[id]===2)return;stan[id]=1;sc.push(id);for(const p of graf[id]||[])dfs(p,sc);sc.pop();stan[id]=2;};
@@ -310,8 +313,8 @@ function liczHarmonogram(){
     if(w.do&&w.do>KONIEC_AKADEMII)blad(w.id,"do","Termin po zakończeniu Akademii (30.03.2027).");
     const t=typ(w);
     for(const r of ["R","A","C","I"]){const nz=lista(w.raci[r]).filter(x=>!OSOBY.some(o=>o.k===x));if(nz.length)blad(w.id,r,"Brak w słowniku osób: "+nz.join(", "));}
-    if(t==="produkt"&&w.naz){const a=lista(w.raci.A);if(a.length!==1)blad(w.id,"A",a.length?"W kolumnie A może być tylko jedna osoba.":"Brak osoby odpowiedzialnej (A).");if(!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");}
-    if(t==="dzialanie"&&w.naz&&w.od&&!czyZapas(w)&&!lista(w.raci.R).length)blad(w.id,"R","Brak osoby wykonującej (R).");
+    if(t==="produkt"&&w.naz){const a=lista(w.raci.A);if(a.length>1)blad(w.id,"A","W kolumnie A może być tylko jedna osoba.");else if(!a.length)brak(w.id,"A","Brak osoby odpowiedzialnej (A).");if(!lista(w.raci.R).length)brak(w.id,"R","Brak osoby wykonującej (R).");}
+    if(t==="dzialanie"&&w.naz&&w.od&&!czyZapas(w)&&!lista(w.raci.R).length)brak(w.id,"R","Brak osoby wykonującej (R).");
   });
   const nr=numery();W.forEach(w=>w.nast=[]);W.forEach(w=>w.pop.forEach(p=>{const x=W[indeks(p.id)];if(x)x.nast.push(nr[w.id]);}));
 }
@@ -349,7 +352,7 @@ function rysuj(){
   const wiersze=W.map((w,i)=>[w,i]).concat([[{id:"n",poz:W.length?Math.max(2,W[W.length-1].poz):1,naz:"",raci:{},pop:[],nowy:true},W.length]]);
   for(const [w,i] of wiersze){
     if(!w.nowy&&ukryty(i))continue;
-    const sum=!w.nowy&&maDzieci(i),t=w.nowy?"":typ(w),B=BLEDY[w.id]||{};
+    const sum=!w.nowy&&maDzieci(i),t=w.nowy?"":typ(w),B=BLEDY[w.id]||{},K=BRAKI[w.id]||{};
     const traf=filtr&&!w.nowy&&(["R","A","C","I"].some(r=>lista(w.raci[r]).includes(filtr))||(t==="dzialanie"&&(()=>{const p=rodzicProdukt(i);return p&&["A","C","I"].some(r=>lista(p.raci[r]).includes(filtr));})()));
     const kl="l"+w.poz+(w.km?" kmw":"")+(w.zak?" zak":"")+(w.nowy?" nowy":"")+(traf?" traf":"");
     const atr=" class='"+kl+"' data-i='"+i+"' data-id='"+w.id+"'"+(WYS[w.id]?" style='height:"+WYS[w.id]+"px'":"");
@@ -357,7 +360,7 @@ function rysuj(){
     const ph=w.nowy?"wpisz, aby dodać wiersz":t==="produkt"?"Produkt — do nazwania":"";
     const znak=sum?"<span class='tri'>"+(zwiniete.has(w.id)?"▸":"▾")+"</span>":w.km?"<span class='ikm'>◆</span>":"<span class='tri'></span>";
     h+="<td class='c-naz s2'><div class='wci' style='padding-left:"+((w.poz-1)*22)+"px'>"+znak+"<textarea class='k' rows=1 data-f='naz' placeholder='"+ph+"'"+(w.staly?" disabled":"")+">"+esc(w.naz)+"</textarea></div></td>";
-    const bl=p=>(B[p]?" blad":""),tt=p=>(B[p]?" title='"+esc(B[p])+"'":"");
+    const bl=p=>(B[p]?" blad":K[p]?" brk":""),tt=p=>(B[p]?" title='"+esc(B[p])+"'":K[p]?" title='"+esc(K[p])+" Uzupełnijcie, gdy będzie wiadomo kto.'":"");
     // daty i dni
     const prodRam=t==="produkt"&&!w.wyl;
     const dataPole=pole=>{
@@ -395,9 +398,10 @@ function rysuj(){
   TL.innerHTML=h+"</tbody>";TG.innerHTML=g+"</tbody>";
   dopasuj();
   const n=Object.values(BLEDY).reduce((a,b)=>a+Object.keys(b).length,0);
+  const nbr=Object.values(BRAKI).reduce((a,b)=>a+Object.keys(b).length,0);
   const npot=W.filter(w=>w.pop.length&&w.pop.every(p=>p.auto)).length,uw=document.getElementById("uw");
-  uw.innerHTML=(n?"<span class='zn cz' data-c='blad' title='Przejdź do pierwszego czerwonego pola'>Do sprawdzenia: "+n+"</span>":"")+(npot?"<span class='zn sz' data-c='pot' title='Przejdź do pierwszego poprzednika do potwierdzenia'>Poprzedniki do potwierdzenia: "+npot+"</span>":"");
-  uw.classList.toggle("ok",!!(n||npot));document.getElementById("podtyt").classList.toggle("ukr",!!(n||npot));
+  uw.innerHTML=(n?"<span class='zn cz' data-c='blad' title='Przejdź do pierwszego czerwonego pola'>Do sprawdzenia: "+n+"</span>":"")+(nbr?"<span class='zn zo' data-c='brk' title='Przejdź do pierwszego żółtego pola. Brak ról nie blokuje planu.'>Brak ról RACI: "+nbr+"</span>":"")+(npot?"<span class='zn sz' data-c='pot' title='Przejdź do pierwszego poprzednika do potwierdzenia'>Poprzedniki do potwierdzenia: "+npot+"</span>":"");
+  uw.classList.toggle("ok",!!(n||npot||nbr));document.getElementById("podtyt").classList.toggle("ukr",!!(n||npot||nbr));
   rysujSlownik();
   if(typeof planujZapis==="function")planujZapis();
 }
@@ -622,7 +626,7 @@ TL.addEventListener("keydown",e=>{if(e.key==="Escape"&&selR){selR=null;pokazZazn
 /* ===== T4: potwierdzenie poprzednika ===== */
 TL.addEventListener("click",e=>{if(!e.target.classList.contains("pot"))return;const i=+e.target.closest("tr").dataset.i;W[i].pop.forEach(p=>delete p.auto);rysuj();});
 document.getElementById("uw").addEventListener("click",e=>{const z=e.target.closest(".zn");if(!z)return;
-  let cel=null;if(z.dataset.c==="blad")cel=TL.querySelector("td.blad");else cel=TL.querySelector("td.c-pop.auto");
+  let cel=null;if(z.dataset.c==="blad")cel=TL.querySelector("td.blad");else if(z.dataset.c==="brk")cel=TL.querySelector("td.brk");else cel=TL.querySelector("td.c-pop.auto");
   if(cel){cel.scrollIntoView({block:"center",inline:"nearest"});const k=cel.querySelector(".k");if(k)k.focus();}});
 
 /* ===== T7: łączenie zadań strzałkami na wykresie ===== */
