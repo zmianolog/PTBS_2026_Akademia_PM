@@ -294,7 +294,7 @@ function liczHarmonogram(){
     for(let i=0;i<W.length;i++){const w=W[i];if(maDzieci(i)||!w.pop.length||w.zak||wCyklu.has(w.id))continue;
       let max="",dec=null;w.kand={};for(const p of w.pop){const x=W[indeks(p.id)];if(!x||!x.do)continue;let s=nastRob(x.do);if(p.lag)s=dodajRob(s,p.lag);w.kand[p.id]=s;if(s>max){max=s;dec=p.id;}}
       w.dec=dec;
-      if(!max)continue;if(!w.km&&!w.dur){w.od="";w.do="";continue;}w.od=max;w.do=w.km?max:dodajRob(max,w.dur-1);}
+      if(!max)continue;if(!w.km&&!w.dur){w.od=max;w.do="";continue;}w.od=max;w.do=w.km?max:dodajRob(max,w.dur-1);}
     for(let i=W.length-1;i>=0;i--){const w=W[i];if(!maDzieci(i))continue;let mn="",mx="";for(let k=i+1;k<blok(i);k++){const x=W[k];if(x.od&&(!mn||x.od<mn))mn=x.od;if(x.do&&(!mx||x.do>mx))mx=x.do;}
       if(mn){w.od=mn;w.do=mx;w.ram=false;w.wyl=true;}else if(w.poz===2&&!w.km){w.od=w.rod||"";w.do=w.rdo||"";w.ram=!!w.rod;w.wyl=false;}else{w.od="";w.do="";w.wyl=true;w.ram=false;}}
   }
@@ -365,7 +365,8 @@ function rysuj(){
       if(w.wyl&&sum)return "<td class='c-"+pole+" cp wyl"+bl(pole)+"'"+tt(pole)+"><span class='tx'>"+pl(w[pole])+"</span></td>";
       const zablok=w.zak||(pole==="od"&&w.pop.length)||(w.km&&pole==="do");
       const wart=prodRam?(pole==="od"?w.rod:w.rdo)||"":w[pole]||"";
-      return "<td class='c-"+pole+" cp"+bl(pole)+"'"+tt(pole)+"><input class='k' type='date' data-f='"+pole+"' value='"+wart+"'"+(zablok?" disabled":"")+"></td>";};
+      const pod=!B[pole]&&zablok&&!w.zak?" title='"+(w.km?"Termin kamienia milowego wynika z poprzednika.":"Początek wynika z poprzednika. Aby go zmienić, usuń poprzednika albo dopisz przerwę, np. 2.1.1+3. Wpisz liczbę dni albo koniec.")+"'":"";
+      return "<td class='c-"+pole+" cp"+bl(pole)+"'"+tt(pole)+pod+"><input class='k' type='date' data-f='"+pole+"' value='"+wart+"'"+(zablok?" disabled":"")+"></td>";};
     let dniK;
     if(w.nowy)dniK="<td class='c-dni dni cp'></td>";
     else if(w.km)dniK="<td class='c-dni dni cp'><span class='tx'>0</span></td>";
@@ -461,7 +462,14 @@ function zapisz(inp){
   if(w.od&&w.do)w.dur=ileRob(w.od,w.do);
 }
 TL.addEventListener("input",e=>{if(e.target.matches("textarea")){e.target.style.height="25px";e.target.style.height=Math.max(25,e.target.scrollHeight)+"px";const tr=e.target.closest("tr"),g=TG.querySelector("tbody tr[data-id='"+tr.dataset.id+"']");if(g)g.style.height=tr.getBoundingClientRect().height+"px";}});
-TL.addEventListener("change",e=>{if(!e.target.matches("input,textarea"))return;const f=e.target,id=f.closest("tr").dataset.id,pole=f.dataset.f||f.dataset.o;if(zapisz(f)==="czekaj")return;rysuj();fokus(id==="n"?W[W.length-1].id:id,pole);});
+/* pole daty: Chrome zgłasza zmianę po każdej wpisanej cyfrze; przerysowanie tabeli w trakcie wpisywania psuło datę.
+   Data wpisywana z klawiatury zapisuje się po wyjściu z pola (Tab, kliknięcie obok) albo po Enter; data wybrana z kalendarza — od razu. */
+let klawDaty=0;
+TL.addEventListener("keydown",e=>{if(e.target.type==="date")klawDaty=Date.now();},true);
+TL.addEventListener("focusout",e=>{const f=e.target;if(f.type!=="date"||f.disabled||f.value===f.defaultValue)return;
+  const nast=e.relatedTarget,tr2=nast&&TL.contains(nast)&&nast.closest("tr"),cel=tr2?[tr2.dataset.id,nast.dataset.f||nast.dataset.o]:null;
+  if(zapisz(f)==="czekaj")return;rysuj();if(cel&&cel[1])fokus(cel[0]==="n"?W[W.length-1].id:cel[0],cel[1]);});
+TL.addEventListener("change",e=>{if(!e.target.matches("input,textarea"))return;if(e.target.type==="date"&&Date.now()-klawDaty<1500)return;const f=e.target,id=f.closest("tr").dataset.id,pole=f.dataset.f||f.dataset.o;if(zapisz(f)==="czekaj")return;rysuj();fokus(id==="n"?W[W.length-1].id:id,pole);});
 TL.addEventListener("focusin",e=>{const tr=e.target.closest("tbody tr");if(!tr||tr.classList.contains("nowy"))return;wyb=+tr.dataset.i;ramka();});
 TL.addEventListener("click",e=>{const tr=e.target.closest("tbody tr");
   if(e.target.classList.contains("tri")&&e.target.textContent){const id=+tr.dataset.id;zwiniete.has(id)?zwiniete.delete(id):zwiniete.add(id);rysuj();return;}
