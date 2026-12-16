@@ -363,9 +363,9 @@ function rysuj(){
     const dataPole=pole=>{
       if(w.nowy)return "<td class='c-"+pole+" cp'></td>";
       if(w.wyl&&sum)return "<td class='c-"+pole+" cp wyl"+bl(pole)+"'"+tt(pole)+"><span class='tx'>"+pl(w[pole])+"</span></td>";
-      const zablok=w.zak||(pole==="od"&&w.pop.length)||(w.km&&pole==="do");
+      const zablok=w.zak||(w.km&&pole==="do");
       const wart=prodRam?(pole==="od"?w.rod:w.rdo)||"":w[pole]||"";
-      const pod=!B[pole]&&zablok&&!w.zak?" title='"+(w.km?"Termin kamienia milowego wynika z poprzednika.":"Początek wynika z poprzednika. Aby go zmienić, usuń poprzednika albo dopisz przerwę, np. 2.1.1+3. Wpisz liczbę dni albo koniec.")+"'":"";
+      const pod=B[pole]?"":w.km&&pole==="do"?" title='Termin kamienia milowego wynika z poprzednika.'":pole==="od"&&w.pop.length&&!w.zak?" title='Początek liczy się od poprzednika. Wpisanie późniejszej daty dopisze przerwę w kolumnie Poprzedniki (np. 2.1.1+3).'":"";
       return "<td class='c-"+pole+" cp"+bl(pole)+"'"+tt(pole)+pod+"><input class='k' type='date' data-f='"+pole+"' value='"+wart+"'"+(zablok?" disabled":"")+"></td>";};
     let dniK;
     if(w.nowy)dniK="<td class='c-dni dni cp'></td>";
@@ -457,6 +457,13 @@ function zapisz(inp){
     if(prodRam){if(w.rod)w.rdo=dodajRob(naRob(w.rod),n-1);return;}
     if(w.od&&!w.pop.length)w.do=dodajRob(naRob(w.od),n-1);return;}
   if((f==="od"||f==="do")&&prodRam){if(f==="od"){w.rod=inp.value;if(w.dur&&!w.rdo)w.rdo=dodajRob(naRob(w.rod),w.dur-1);}else w.rdo=inp.value;return;}
+  if(f==="od"&&w.pop.length&&inp.value){/* początek wpisany przy poprzedniku = przerwa (+dni) po poprzedniku, który kończy się najpóźniej */
+    let max="",dec=null;for(const q of w.pop){const x=W[indeks(q.id)];if(!x||!x.do)continue;const b0=nastRob(x.do);if(b0>max){max=b0;dec=q;}}
+    if(!dec){komunikat("Najpierw uzupełnij termin poprzednika albo usuń poprzednika w kolumnie Poprzedniki.");return;}
+    const cel=naRob(inp.value);
+    if(cel<max){komunikat("Początek nie może być wcześniej niż "+pl(max)+" — wtedy kończy się poprzednik. Aby zacząć wcześniej, zmień poprzednika.");return;}
+    const doStare=w.do;dec.lag=ileRob(max,cel)-1;w.pop.forEach(q=>q.auto=false);
+    if(!w.dur&&doStare&&doStare>=cel)w.dur=ileRob(cel,doStare);return;}
   if(f==="od"){w.od=inp.value;if(w.km)w.do=inp.value;else if(w.dur&&w.od)w.do=dodajRob(naRob(w.od),w.dur-1);}
   else if(f==="do")w.do=inp.value;else w[f]=inp.value;
   if(w.od&&w.do)w.dur=ileRob(w.od,w.do);
